@@ -3,8 +3,11 @@ import { traceHttpRequest } from '@twincam/observability/runtime'
 import { Elysia } from 'elysia'
 
 import { createAuthHandlerRoutes, createAuthRoutes } from './features/auth'
+import { createCollectionsRoutes } from './features/collections/collections.routes'
 import { createHealthResponse } from './features/health'
 import { createProjectRoutes } from './features/projects'
+import { createSpeechRoutes } from './features/speech/speech.routes'
+import { createStudyRoutes } from './features/study/study.routes'
 import { createUserRoutes } from './features/users'
 import { mapValidationError } from './libs/http-errors'
 
@@ -23,5 +26,8 @@ export const createApp = () =>
     .use(createAuthRoutes())
     .use(createUserRoutes())
     .use(createProjectRoutes())
+    .use(createCollectionsRoutes())
+    .use(createSpeechRoutes())
+    .use(createStudyRoutes())
 
 export type App = ReturnType<typeof createApp>

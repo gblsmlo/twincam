@@ -1,12 +1,12 @@
 import { useRouter } from '@tanstack/react-router'
 import { authClient } from '@twincam/auth/client'
 import type { PublicOrganization } from '@twincam/core/contracts/users'
-import { Badge } from '@twincam/ui/components/badge'
 import { Button } from '@twincam/ui/components/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@twincam/ui/components/card'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@twincam/ui/components/field'
 import { Input } from '@twincam/ui/components/input'
 import { type FormEvent, useEffect, useState } from 'react'
+import { AppPageHeader } from '../../components/app-page-header'
 
 interface OrganizationPageProps {
   organization: PublicOrganization
@@ -53,11 +53,7 @@ export function OrganizationPage({ organization, role }: Readonly<OrganizationPa
 
   return (
     <section className='mx-auto flex w-full max-w-3xl flex-col gap-6 p-6'>
-      <div className='space-y-2'>
-        <Badge variant='secondary'>{role}</Badge>
-        <h1 className='font-semibold text-3xl tracking-tight'>{organization.name}</h1>
-        <p className='text-muted-foreground'>Tenant ativo: {organization.slug}</p>
-      </div>
+      <AppPageHeader description={`Tenant ativo: ${organization.slug}`} title={organization.name} />
 
       <Card>
         <CardHeader>

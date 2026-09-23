@@ -1,0 +1,2 @@
+ALTER TABLE "collections" ADD COLUMN "color" text DEFAULT 'gray' NOT NULL;--> statement-breakpoint
+ALTER TABLE "collections" ADD CONSTRAINT "collections_color_check" CHECK (color in ('gray', 'lavender', 'periwinkle', 'blue', 'sky', 'mint', 'green', 'lime', 'yellow', 'sand', 'peach', 'coral', 'pink', 'rose', 'violet', 'purple', 'teal', 'steel', 'beige', 'stone'));

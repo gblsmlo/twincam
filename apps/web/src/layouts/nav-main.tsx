@@ -2,7 +2,6 @@ import { Link, useMatchRoute } from '@tanstack/react-router'
 import {
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
@@ -28,7 +27,6 @@ export function NavMain({ groups }: Readonly<NavMainProps>) {
     <>
       {groups.map((group) => (
         <SidebarGroup key={group.id}>
-          <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {group.items

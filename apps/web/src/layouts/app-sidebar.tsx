@@ -31,7 +31,7 @@ export function AppSidebar({ organizationName, userName, ...props }: Readonly<Ap
               size='lg'
             >
               <Sparkles className='size-5!' />
-              <span className='text-base font-semibold'>Twincam</span>
+              <span className='text-base font-semibold'>Twinflash</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

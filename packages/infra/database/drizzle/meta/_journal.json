@@ -36,6 +36,34 @@
       "when": 1789679276522,
       "tag": "0004_hard_red_skull",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790129133254,
+      "tag": "0005_hot_quasar",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790169863695,
+      "tag": "0006_brainy_spacker_dave",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1790171857285,
+      "tag": "0007_persist_collection_color",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1790173167506,
+      "tag": "0008_study_sessions_and_answers",
+      "breakpoints": true
     }
   ]
 }

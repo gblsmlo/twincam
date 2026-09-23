@@ -1,6 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
-import { Building2, FolderKanban, LayoutDashboard } from 'lucide-react'
+import { BookOpen, LayoutDashboard, Library, Settings2 } from 'lucide-react'
 
 export type AppNavAvailability = 'active' | 'planned' | 'hidden'
 
@@ -26,14 +26,12 @@ export type AppNavItem = ActiveAppNavItem | PlannedAppNavItem
 
 export type AppNavGroup = {
   id: string
-  label: string
   items: readonly AppNavItem[]
 }
 
 export const APP_NAV_GROUPS: readonly AppNavGroup[] = [
   {
-    id: 'workspace',
-    label: 'Workspace',
+    id: 'study',
     items: [
       {
         availability: 'active',
@@ -44,17 +42,23 @@ export const APP_NAV_GROUPS: readonly AppNavGroup[] = [
       },
       {
         availability: 'active',
-        icon: FolderKanban,
-        id: 'projects',
-        label: 'Projetos',
-        to: '/projects',
+        icon: Library,
+        id: 'collections',
+        label: 'Coleções',
+        to: '/collections',
       },
       {
         availability: 'active',
-        icon: Building2,
-        id: 'organization',
-        label: 'Organização',
-        to: '/organization',
+        icon: BookOpen,
+        id: 'flashcards',
+        label: 'Flashcards',
+        to: '/flashcards',
+      },
+      {
+        availability: 'planned',
+        icon: Settings2,
+        id: 'settings',
+        label: 'Configurações',
       },
     ],
   },

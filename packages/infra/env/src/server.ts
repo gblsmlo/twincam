@@ -26,13 +26,18 @@ const csvOriginsSchema = z.preprocess(
 
 export const serverEnvSchema = z.object({
   API_PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
-  APP_NAME: z.string().min(1).default('Twincam'),
+  APP_NAME: z.string().min(1).default('Twinflash'),
   APP_URL: originSchema,
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url().min(1),
   BETTER_AUTH_TRUSTED_ORIGINS: csvOriginsSchema,
   DATABASE_URL: z.string().min(1).startsWith('postgresql://'),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
+  ELEVENLABS_API_KEY: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().min(1).optional(),
+  ),
+  ELEVENLABS_VOICE_ID: z.string().min(1).default('JBFqnCBsd6RMkjVDRZzb'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 })
 

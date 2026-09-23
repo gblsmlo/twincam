@@ -1,5 +1,6 @@
 import { cn } from '@twincam/ui/lib/utils'
 import type { ReactNode } from 'react'
+import { AppPageHeader } from './app-page-header'
 
 interface PageRootProps {
   children: ReactNode
@@ -29,18 +30,12 @@ function PageRoot({ children, className }: Readonly<PageRootProps>) {
 
 function PageHeader({ actions, className, description, title }: Readonly<PageHeaderProps>) {
   return (
-    <header
-      className={cn(
-        'flex flex-col items-center gap-4 py-2 sm:px-4 md:flex-row md:justify-between',
-        className,
-      )}
-    >
-      <div className='min-w-0'>
-        <h1 className='font-semibold text-lg'>{title}</h1>
-        {description ? <p className='text-muted-foreground text-sm'>{description}</p> : null}
-      </div>
-      {actions ? <div className='flex flex-wrap items-center gap-2'>{actions}</div> : null}
-    </header>
+    <AppPageHeader
+      actions={actions}
+      className={cn('py-2 sm:px-4', className)}
+      description={description}
+      title={title}
+    />
   )
 }
 

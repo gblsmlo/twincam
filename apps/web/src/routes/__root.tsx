@@ -4,6 +4,7 @@ import { clientEnv } from '@twincam/infra-env/client'
 import { AnchoredToastProvider, ToastProvider } from '@twincam/ui/components/toast'
 import type { ReactNode } from 'react'
 
+import { AppPageHeader } from '../components/app-page-header'
 import appCss from '../styles/global.css?url'
 
 export const Route = createRootRouteWithContext<{
@@ -17,7 +18,7 @@ export const Route = createRootRouteWithContext<{
       { title: clientEnv.VITE_APP_NAME },
       {
         name: 'description',
-        content: 'Twincam product foundation built with Bun and TanStack Start.',
+        content: 'Twinflash: prática de Português para Inglês com cartões e pronúncia.',
       },
     ],
   }),
@@ -28,29 +29,29 @@ export const Route = createRootRouteWithContext<{
 function RootNotFound() {
   return (
     <section className='mx-auto flex min-h-[60vh] w-full max-w-2xl flex-col justify-center gap-4 px-6 py-16'>
-      <div className='space-y-2'>
-        <p className='font-medium text-muted-foreground text-sm uppercase tracking-[0.35em]'>
-          Página não encontrada
-        </p>
-        <h1 className='font-semibold text-3xl tracking-tight'>O caminho solicitado não existe.</h1>
-        <p className='max-w-prose text-muted-foreground text-sm sm:text-base'>
-          Verifique a URL ou volte para uma área conhecida do app.
-        </p>
-      </div>
-      <div className='flex flex-wrap gap-3'>
-        <Link
-          className='inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground'
-          to='/dashboard'
-        >
-          Ir para dashboard
-        </Link>
-        <Link
-          className='inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground'
-          to='/login'
-        >
-          Entrar novamente
-        </Link>
-      </div>
+      <p className='font-medium text-muted-foreground text-sm uppercase tracking-[0.35em]'>
+        Página não encontrada
+      </p>
+      <AppPageHeader
+        actions={
+          <>
+            <Link
+              className='inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground'
+              to='/dashboard'
+            >
+              Ir para dashboard
+            </Link>
+            <Link
+              className='inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground'
+              to='/login'
+            >
+              Entrar novamente
+            </Link>
+          </>
+        }
+        description='Verifique a URL ou volte para uma área conhecida do app.'
+        title='O caminho solicitado não existe.'
+      />
     </section>
   )
 }

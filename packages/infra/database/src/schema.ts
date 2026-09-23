@@ -1,8 +1,16 @@
+import {
+  collectionColors,
+  collectionDescriptionRule,
+  collectionNameRule,
+  flashcardExampleRule,
+  flashcardTextRule,
+} from '@twincam/core/collections'
 import { projectNameRule, projectStatuses } from '@twincam/core/projects/field-rules'
 import { relations, sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -226,6 +234,197 @@ export const projects = pgTable(
   ],
 )
 
+export const collections = pgTable(
+  'collections',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: collectionNameRule.max }).notNull(),
+    description: varchar('description', { length: collectionDescriptionRule.max }),
+    color: text('color').notNull().default('gray'),
+    createdByUserId: text('created_by_user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      'collections_name_nonblank_check',
+      sql`${table.name} = btrim(${table.name}) and char_length(${table.name}) > 0`,
+    ),
+    check(
+      'collections_description_nonblank_check',
+      sql`${table.description} is null or (${table.description} = btrim(${table.description}) and char_length(${table.description}) > 0)`,
+    ),
+    check(
+      'collections_color_check',
+      sql.raw(`color in (${collectionColors.map((color) => `'${color}'`).join(', ')})`),
+    ),
+    uniqueIndex('collections_organization_id_id_unique').on(table.organizationId, table.id),
+    index('collections_organization_id_created_at_idx').on(
+      table.organizationId,
+      table.createdAt,
+      table.id,
+    ),
+    pgPolicy('collections_workspace_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: 'public',
+      using: sql`organization_id = current_setting('app.workspace_id', true)`,
+      withCheck: sql`organization_id = current_setting('app.workspace_id', true)`,
+    }),
+  ],
+)
+
+export const flashcards = pgTable(
+  'flashcards',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    collectionId: text('collection_id').notNull(),
+    portuguese: varchar('portuguese', { length: flashcardTextRule.max }).notNull(),
+    english: varchar('english', { length: flashcardTextRule.max }).notNull(),
+    example: varchar('example', { length: flashcardExampleRule.max }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('flashcards_organization_collection_id_unique').on(
+      table.organizationId,
+      table.collectionId,
+      table.id,
+    ),
+    check(
+      'flashcards_portuguese_nonblank_check',
+      sql`${table.portuguese} = btrim(${table.portuguese}) and char_length(${table.portuguese}) > 0`,
+    ),
+    check(
+      'flashcards_english_nonblank_check',
+      sql`${table.english} = btrim(${table.english}) and char_length(${table.english}) > 0`,
+    ),
+    check(
+      'flashcards_example_nonblank_check',
+      sql`${table.example} is null or (${table.example} = btrim(${table.example}) and char_length(${table.example}) > 0)`,
+    ),
+    foreignKey({
+      columns: [table.organizationId, table.collectionId],
+      foreignColumns: [collections.organizationId, collections.id],
+      name: 'flashcards_organization_collection_fk',
+    }).onDelete('cascade'),
+    index('flashcards_organization_collection_created_at_idx').on(
+      table.organizationId,
+      table.collectionId,
+      table.createdAt,
+      table.id,
+    ),
+    pgPolicy('flashcards_workspace_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: 'public',
+      using: sql`organization_id = current_setting('app.workspace_id', true)`,
+      withCheck: sql`organization_id = current_setting('app.workspace_id', true)`,
+    }),
+  ],
+)
+
+export const studySessions = pgTable(
+  'study_sessions',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    collectionId: text('collection_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    cardIds: jsonb('card_ids').$type<string[]>().notNull(),
+    status: text('status').notNull().default('active'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+  },
+  (table) => [
+    check('study_sessions_status_check', sql.raw(`status in ('active', 'completed', 'abandoned')`)),
+    check('study_sessions_card_ids_nonempty_check', sql`jsonb_array_length(${table.cardIds}) > 0`),
+    uniqueIndex('study_sessions_organization_id_id_collection_unique').on(
+      table.organizationId,
+      table.id,
+      table.collectionId,
+    ),
+    foreignKey({
+      columns: [table.organizationId, table.collectionId],
+      foreignColumns: [collections.organizationId, collections.id],
+      name: 'study_sessions_organization_collection_fk',
+    }).onDelete('cascade'),
+    index('study_sessions_organization_user_started_idx').on(
+      table.organizationId,
+      table.userId,
+      table.startedAt,
+    ),
+    pgPolicy('study_sessions_workspace_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: 'public',
+      using: sql`organization_id = current_setting('app.workspace_id', true)`,
+      withCheck: sql`organization_id = current_setting('app.workspace_id', true)`,
+    }),
+  ],
+)
+
+export const studyAnswers = pgTable(
+  'study_answers',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id').notNull(),
+    sessionId: text('session_id').notNull(),
+    collectionId: text('collection_id').notNull(),
+    flashcardId: text('flashcard_id').notNull(),
+    rating: text('rating').notNull(),
+    answeredAt: timestamp('answered_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('study_answers_rating_check', sql.raw(`rating in ('correct', 'review')`)),
+    uniqueIndex('study_answers_organization_session_card_unique').on(
+      table.organizationId,
+      table.sessionId,
+      table.flashcardId,
+    ),
+    foreignKey({
+      columns: [table.organizationId, table.sessionId, table.collectionId],
+      foreignColumns: [studySessions.organizationId, studySessions.id, studySessions.collectionId],
+      name: 'study_answers_organization_session_collection_fk',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId, table.collectionId, table.flashcardId],
+      foreignColumns: [flashcards.organizationId, flashcards.collectionId, flashcards.id],
+      name: 'study_answers_organization_collection_flashcard_fk',
+    }).onDelete('cascade'),
+    index('study_answers_organization_session_idx').on(table.organizationId, table.sessionId),
+    pgPolicy('study_answers_workspace_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: 'public',
+      using: sql`organization_id = current_setting('app.workspace_id', true)`,
+      withCheck: sql`organization_id = current_setting('app.workspace_id', true)`,
+    }),
+  ],
+)
+
+export const collectionsRelations = relations(collections, ({ many }) => ({
+  flashcards: many(flashcards),
+}))
+
+export const flashcardsRelations = relations(flashcards, ({ one }) => ({
+  collection: one(collections, {
+    fields: [flashcards.organizationId, flashcards.collectionId],
+    references: [collections.organizationId, collections.id],
+  }),
+}))
+
 export const usersRelations = relations(users, ({ many }) => ({
   accounts: many(accounts),
   invitations: many(invitations),
@@ -253,6 +452,10 @@ export const authSchema = {
 
 export const databaseSchema = {
   ...authSchema,
+  collections,
+  flashcards,
   notificationOutbox,
   projects,
+  studyAnswers,
+  studySessions,
 }

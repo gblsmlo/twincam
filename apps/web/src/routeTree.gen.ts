@@ -18,10 +18,17 @@ import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-pas
 import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
 import { Route as authTwoFactorRouteImport } from './routes/(auth)/two-factor'
 import { Route as authenticatedAcceptInvitationRouteImport } from './routes/(authenticated)/accept-invitation'
+import { Route as authenticatedCollectionsRouteImport } from './routes/(authenticated)/collections'
 import { Route as authenticatedDashboardRouteImport } from './routes/(authenticated)/dashboard'
+import { Route as authenticatedFlashcardsRouteImport } from './routes/(authenticated)/flashcards'
+import { Route as authenticatedNewDeckRouteImport } from './routes/(authenticated)/new-deck'
+import { Route as authenticatedNewDeckPhrasesRouteImport } from './routes/(authenticated)/new-deck-phrases'
+import { Route as authenticatedNotificationsRouteImport } from './routes/(authenticated)/notifications'
 import { Route as authenticatedOnboardingRouteImport } from './routes/(authenticated)/onboarding'
 import { Route as authenticatedOrganizationRouteImport } from './routes/(authenticated)/organization'
 import { Route as authenticatedProjectsRouteImport } from './routes/(authenticated)/projects'
+import { Route as authenticatedFlashcardsCreateRouteImport } from './routes/(authenticated)/flashcards_.create'
+import { Route as authenticatedStudySessionIdRouteImport } from './routes/(authenticated)/study/$sessionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -67,11 +74,39 @@ const authenticatedAcceptInvitationRoute =
     path: '/accept-invitation',
     getParentRoute: () => authenticatedRouteRoute,
   } as any)
+const authenticatedCollectionsRoute =
+  authenticatedCollectionsRouteImport.update({
+    id: '/collections',
+    path: '/collections',
+    getParentRoute: () => authenticatedRouteRoute,
+  } as any)
 const authenticatedDashboardRoute = authenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => authenticatedRouteRoute,
 } as any)
+const authenticatedFlashcardsRoute = authenticatedFlashcardsRouteImport.update({
+  id: '/flashcards',
+  path: '/flashcards',
+  getParentRoute: () => authenticatedRouteRoute,
+} as any)
+const authenticatedNewDeckRoute = authenticatedNewDeckRouteImport.update({
+  id: '/new-deck',
+  path: '/new-deck',
+  getParentRoute: () => authenticatedRouteRoute,
+} as any)
+const authenticatedNewDeckPhrasesRoute =
+  authenticatedNewDeckPhrasesRouteImport.update({
+    id: '/new-deck-phrases',
+    path: '/new-deck-phrases',
+    getParentRoute: () => authenticatedRouteRoute,
+  } as any)
+const authenticatedNotificationsRoute =
+  authenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => authenticatedRouteRoute,
+  } as any)
 const authenticatedOnboardingRoute = authenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -88,6 +123,18 @@ const authenticatedProjectsRoute = authenticatedProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => authenticatedRouteRoute,
 } as any)
+const authenticatedFlashcardsCreateRoute =
+  authenticatedFlashcardsCreateRouteImport.update({
+    id: '/flashcards_/create',
+    path: '/flashcards/create',
+    getParentRoute: () => authenticatedRouteRoute,
+  } as any)
+const authenticatedStudySessionIdRoute =
+  authenticatedStudySessionIdRouteImport.update({
+    id: '/study/$sessionId',
+    path: '/study/$sessionId',
+    getParentRoute: () => authenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -97,10 +144,17 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof authSignUpRoute
   '/two-factor': typeof authTwoFactorRoute
   '/accept-invitation': typeof authenticatedAcceptInvitationRoute
+  '/collections': typeof authenticatedCollectionsRoute
   '/dashboard': typeof authenticatedDashboardRoute
+  '/flashcards': typeof authenticatedFlashcardsRoute
+  '/new-deck': typeof authenticatedNewDeckRoute
+  '/new-deck-phrases': typeof authenticatedNewDeckPhrasesRoute
+  '/notifications': typeof authenticatedNotificationsRoute
   '/onboarding': typeof authenticatedOnboardingRoute
   '/organization': typeof authenticatedOrganizationRoute
   '/projects': typeof authenticatedProjectsRoute
+  '/flashcards/create': typeof authenticatedFlashcardsCreateRoute
+  '/study/$sessionId': typeof authenticatedStudySessionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,10 +164,17 @@ export interface FileRoutesByTo {
   '/sign-up': typeof authSignUpRoute
   '/two-factor': typeof authTwoFactorRoute
   '/accept-invitation': typeof authenticatedAcceptInvitationRoute
+  '/collections': typeof authenticatedCollectionsRoute
   '/dashboard': typeof authenticatedDashboardRoute
+  '/flashcards': typeof authenticatedFlashcardsRoute
+  '/new-deck': typeof authenticatedNewDeckRoute
+  '/new-deck-phrases': typeof authenticatedNewDeckPhrasesRoute
+  '/notifications': typeof authenticatedNotificationsRoute
   '/onboarding': typeof authenticatedOnboardingRoute
   '/organization': typeof authenticatedOrganizationRoute
   '/projects': typeof authenticatedProjectsRoute
+  '/flashcards/create': typeof authenticatedFlashcardsCreateRoute
+  '/study/$sessionId': typeof authenticatedStudySessionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -126,10 +187,17 @@ export interface FileRoutesById {
   '/(auth)/sign-up': typeof authSignUpRoute
   '/(auth)/two-factor': typeof authTwoFactorRoute
   '/(authenticated)/accept-invitation': typeof authenticatedAcceptInvitationRoute
+  '/(authenticated)/collections': typeof authenticatedCollectionsRoute
   '/(authenticated)/dashboard': typeof authenticatedDashboardRoute
+  '/(authenticated)/flashcards': typeof authenticatedFlashcardsRoute
+  '/(authenticated)/new-deck': typeof authenticatedNewDeckRoute
+  '/(authenticated)/new-deck-phrases': typeof authenticatedNewDeckPhrasesRoute
+  '/(authenticated)/notifications': typeof authenticatedNotificationsRoute
   '/(authenticated)/onboarding': typeof authenticatedOnboardingRoute
   '/(authenticated)/organization': typeof authenticatedOrganizationRoute
   '/(authenticated)/projects': typeof authenticatedProjectsRoute
+  '/(authenticated)/flashcards_/create': typeof authenticatedFlashcardsCreateRoute
+  '/(authenticated)/study/$sessionId': typeof authenticatedStudySessionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,10 +209,17 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/two-factor'
     | '/accept-invitation'
+    | '/collections'
     | '/dashboard'
+    | '/flashcards'
+    | '/new-deck'
+    | '/new-deck-phrases'
+    | '/notifications'
     | '/onboarding'
     | '/organization'
     | '/projects'
+    | '/flashcards/create'
+    | '/study/$sessionId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -154,10 +229,17 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/two-factor'
     | '/accept-invitation'
+    | '/collections'
     | '/dashboard'
+    | '/flashcards'
+    | '/new-deck'
+    | '/new-deck-phrases'
+    | '/notifications'
     | '/onboarding'
     | '/organization'
     | '/projects'
+    | '/flashcards/create'
+    | '/study/$sessionId'
   id:
     | '__root__'
     | '/'
@@ -169,10 +251,17 @@ export interface FileRouteTypes {
     | '/(auth)/sign-up'
     | '/(auth)/two-factor'
     | '/(authenticated)/accept-invitation'
+    | '/(authenticated)/collections'
     | '/(authenticated)/dashboard'
+    | '/(authenticated)/flashcards'
+    | '/(authenticated)/new-deck'
+    | '/(authenticated)/new-deck-phrases'
+    | '/(authenticated)/notifications'
     | '/(authenticated)/onboarding'
     | '/(authenticated)/organization'
     | '/(authenticated)/projects'
+    | '/(authenticated)/flashcards_/create'
+    | '/(authenticated)/study/$sessionId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -246,11 +335,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authenticatedAcceptInvitationRouteImport
       parentRoute: typeof authenticatedRouteRoute
     }
+    '/(authenticated)/collections': {
+      id: '/(authenticated)/collections'
+      path: '/collections'
+      fullPath: '/collections'
+      preLoaderRoute: typeof authenticatedCollectionsRouteImport
+      parentRoute: typeof authenticatedRouteRoute
+    }
     '/(authenticated)/dashboard': {
       id: '/(authenticated)/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof authenticatedDashboardRouteImport
+      parentRoute: typeof authenticatedRouteRoute
+    }
+    '/(authenticated)/flashcards': {
+      id: '/(authenticated)/flashcards'
+      path: '/flashcards'
+      fullPath: '/flashcards'
+      preLoaderRoute: typeof authenticatedFlashcardsRouteImport
+      parentRoute: typeof authenticatedRouteRoute
+    }
+    '/(authenticated)/new-deck': {
+      id: '/(authenticated)/new-deck'
+      path: '/new-deck'
+      fullPath: '/new-deck'
+      preLoaderRoute: typeof authenticatedNewDeckRouteImport
+      parentRoute: typeof authenticatedRouteRoute
+    }
+    '/(authenticated)/new-deck-phrases': {
+      id: '/(authenticated)/new-deck-phrases'
+      path: '/new-deck-phrases'
+      fullPath: '/new-deck-phrases'
+      preLoaderRoute: typeof authenticatedNewDeckPhrasesRouteImport
+      parentRoute: typeof authenticatedRouteRoute
+    }
+    '/(authenticated)/notifications': {
+      id: '/(authenticated)/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof authenticatedNotificationsRouteImport
       parentRoute: typeof authenticatedRouteRoute
     }
     '/(authenticated)/onboarding': {
@@ -272,6 +396,20 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/projects'
       preLoaderRoute: typeof authenticatedProjectsRouteImport
+      parentRoute: typeof authenticatedRouteRoute
+    }
+    '/(authenticated)/flashcards_/create': {
+      id: '/(authenticated)/flashcards_/create'
+      path: '/flashcards/create'
+      fullPath: '/flashcards/create'
+      preLoaderRoute: typeof authenticatedFlashcardsCreateRouteImport
+      parentRoute: typeof authenticatedRouteRoute
+    }
+    '/(authenticated)/study/$sessionId': {
+      id: '/(authenticated)/study/$sessionId'
+      path: '/study/$sessionId'
+      fullPath: '/study/$sessionId'
+      preLoaderRoute: typeof authenticatedStudySessionIdRouteImport
       parentRoute: typeof authenticatedRouteRoute
     }
   }
@@ -299,18 +437,32 @@ const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
 
 interface authenticatedRouteRouteChildren {
   authenticatedAcceptInvitationRoute: typeof authenticatedAcceptInvitationRoute
+  authenticatedCollectionsRoute: typeof authenticatedCollectionsRoute
   authenticatedDashboardRoute: typeof authenticatedDashboardRoute
+  authenticatedFlashcardsRoute: typeof authenticatedFlashcardsRoute
+  authenticatedNewDeckRoute: typeof authenticatedNewDeckRoute
+  authenticatedNewDeckPhrasesRoute: typeof authenticatedNewDeckPhrasesRoute
+  authenticatedNotificationsRoute: typeof authenticatedNotificationsRoute
   authenticatedOnboardingRoute: typeof authenticatedOnboardingRoute
   authenticatedOrganizationRoute: typeof authenticatedOrganizationRoute
   authenticatedProjectsRoute: typeof authenticatedProjectsRoute
+  authenticatedFlashcardsCreateRoute: typeof authenticatedFlashcardsCreateRoute
+  authenticatedStudySessionIdRoute: typeof authenticatedStudySessionIdRoute
 }
 
 const authenticatedRouteRouteChildren: authenticatedRouteRouteChildren = {
   authenticatedAcceptInvitationRoute: authenticatedAcceptInvitationRoute,
+  authenticatedCollectionsRoute: authenticatedCollectionsRoute,
   authenticatedDashboardRoute: authenticatedDashboardRoute,
+  authenticatedFlashcardsRoute: authenticatedFlashcardsRoute,
+  authenticatedNewDeckRoute: authenticatedNewDeckRoute,
+  authenticatedNewDeckPhrasesRoute: authenticatedNewDeckPhrasesRoute,
+  authenticatedNotificationsRoute: authenticatedNotificationsRoute,
   authenticatedOnboardingRoute: authenticatedOnboardingRoute,
   authenticatedOrganizationRoute: authenticatedOrganizationRoute,
   authenticatedProjectsRoute: authenticatedProjectsRoute,
+  authenticatedFlashcardsCreateRoute: authenticatedFlashcardsCreateRoute,
+  authenticatedStudySessionIdRoute: authenticatedStudySessionIdRoute,
 }
 
 const authenticatedRouteRouteWithChildren =

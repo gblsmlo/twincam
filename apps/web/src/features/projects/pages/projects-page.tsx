@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@twincam/ui/components
 import { Skeleton } from '@twincam/ui/components/skeleton'
 import { useState } from 'react'
 
+import { AppPageHeader } from '../../../components/app-page-header'
 import { Page } from '../../../components/page'
 import { ArchiveProjectDialog } from '../components/dialogs/archive-project-dialog'
 import { CreateProjectForm } from '../components/forms/create-project-form'
@@ -37,7 +38,7 @@ export function ProjectsPage({ canArchive, onQueryChange, query }: Readonly<Proj
 
   return (
     <Page className='mx-auto w-full max-w-5xl p-6'>
-      <Page.Header
+      <AppPageHeader
         actions={
           <ProjectsToolbar
             defaultQuery={query}

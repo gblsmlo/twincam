@@ -11,6 +11,7 @@ application and never imports `@twincam/auth`.
 | `./client` | `db` and the `WorkspaceTx` type; the pool is internal |
 | `./workspace` | `withWorkspaceTransaction` and the workspace role |
 | `./schemas/projects` | internal write schema derived with `drizzle-zod` |
+| `./schemas/collections` | internal write schemas derived with `drizzle-zod` |
 
 No raw SQL executor is exported. That absence is what keeps the Drizzle builder
 the default rather than a preference (Decision 004).

@@ -1,0 +1,5 @@
+ALTER TABLE "collections" ADD CONSTRAINT "collections_name_nonblank_check" CHECK ("collections"."name" = btrim("collections"."name") and char_length("collections"."name") > 0);--> statement-breakpoint
+ALTER TABLE "collections" ADD CONSTRAINT "collections_description_nonblank_check" CHECK ("collections"."description" is null or ("collections"."description" = btrim("collections"."description") and char_length("collections"."description") > 0));--> statement-breakpoint
+ALTER TABLE "flashcards" ADD CONSTRAINT "flashcards_portuguese_nonblank_check" CHECK ("flashcards"."portuguese" = btrim("flashcards"."portuguese") and char_length("flashcards"."portuguese") > 0);--> statement-breakpoint
+ALTER TABLE "flashcards" ADD CONSTRAINT "flashcards_english_nonblank_check" CHECK ("flashcards"."english" = btrim("flashcards"."english") and char_length("flashcards"."english") > 0);--> statement-breakpoint
+ALTER TABLE "flashcards" ADD CONSTRAINT "flashcards_example_nonblank_check" CHECK ("flashcards"."example" is null or ("flashcards"."example" = btrim("flashcards"."example") and char_length("flashcards"."example") > 0));

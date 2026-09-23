@@ -67,6 +67,8 @@
       "name": "@twincam/storybook",
       "dependencies": {
         "@base-ui/react": "catalog:",
+        "@tanstack/react-query": "^5.87.4",
+        "@twincam/core": "workspace:*",
         "@twincam/patterns": "workspace:*",
         "@twincam/ui": "workspace:*",
         "react": "catalog:",

@@ -26,6 +26,9 @@ export const createOpenAPIPlugin = () =>
         { name: 'Auth', description: 'Sign-up and session' },
         { name: 'Users', description: 'Authenticated user' },
         { name: 'Projects', description: 'Tenant-owned projects' },
+        { name: 'Collections', description: 'Collections and flashcards for the active workspace' },
+        { name: 'Speech', description: 'Speech synthesis for flashcard study' },
+        { name: 'Study', description: 'Persisted study sessions and answers' },
       ],
     },
     mapJsonSchema: {

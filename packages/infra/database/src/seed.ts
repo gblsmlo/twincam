@@ -3,6 +3,7 @@ import { hashPassword } from 'better-auth/crypto'
 import { sql } from 'drizzle-orm'
 
 import { db } from './client'
+import { seedDefaultCollections } from './seed-default-collections'
 
 const ORGANIZATION_ID = 'seed_organization'
 const USER_ID = 'seed_owner'
@@ -38,6 +39,8 @@ await db.execute(sql`
   values ('seed_owner_credential', ${USER_ID}, 'credential', ${USER_ID}, ${password}, now(), now())
   on conflict (id) do update set password = excluded.password, updated_at = now()
 `)
+
+await seedDefaultCollections(ORGANIZATION_ID, USER_ID)
 
 logEvent({
   level: 'info',

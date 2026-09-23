@@ -44,6 +44,8 @@ the successor exists; the successor adds its own row here.
 | 019 | [the composition root owns the transaction boundary](019-the-composition-root-owns-the-transaction-boundary.md) | active |
 | 020 | [the column owns the field rule, the contract owns the shape](020-the-column-owns-the-field-rule.md) | active |
 | 021 | [the listing envelope carries a cursor, not a total](021-the-listing-envelope-carries-a-cursor-not-a-total.md) | active |
+| 022 | [the flashcard library is scoped to the active workspace](022-workspace-scoped-flashcard-library.md) | active |
+| 023 | [study sessions belong to their initiating user](023-study-sessions-belong-to-user.md) | active |
 
 ## Historical
 

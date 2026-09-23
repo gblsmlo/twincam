@@ -15,5 +15,5 @@ function DashboardRoute() {
 
   if (!currentOrganization || !currentRole) return null
 
-  return <DashboardPage organization={currentOrganization} role={currentRole} user={currentUser} />
+  return <DashboardPage organization={currentOrganization} user={currentUser} />
 }
