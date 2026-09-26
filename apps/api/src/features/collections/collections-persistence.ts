@@ -85,45 +85,43 @@ const loadCollectionStats = async (
 ): Promise<Map<string, CollectionStatsRow>> => {
   if (collectionIds.length === 0) return new Map()
 
-  const [cardRows, answerRows] = await Promise.all([
-    tx
-      .select({
-        collectionId: flashcards.collectionId,
-        flashcardCount: sql<number>`count(*)::int`,
-      })
-      .from(flashcards)
-      .where(
-        and(
-          eq(flashcards.organizationId, organizationId),
-          inArray(flashcards.collectionId, collectionIds),
-          isNull(flashcards.archivedAt),
-        ),
-      )
-      .groupBy(flashcards.collectionId),
-    tx
-      .select({
-        answers: sql<number>`count(*)::int`,
-        collectionId: studyAnswers.collectionId,
-        correctAnswers: sql<number>`count(*) filter (where ${studyAnswers.rating} = 'correct')::int`,
-        lastStudiedAt: max(studyAnswers.answeredAt),
-      })
-      .from(studyAnswers)
-      .innerJoin(
-        studySessions,
-        and(
-          eq(studyAnswers.organizationId, studySessions.organizationId),
-          eq(studyAnswers.sessionId, studySessions.id),
-        ),
-      )
-      .where(
-        and(
-          eq(studyAnswers.organizationId, organizationId),
-          inArray(studyAnswers.collectionId, collectionIds),
-          eq(studySessions.userId, viewerUserId),
-        ),
-      )
-      .groupBy(studyAnswers.collectionId),
-  ])
+  const cardRows = await tx
+    .select({
+      collectionId: flashcards.collectionId,
+      flashcardCount: sql<number>`count(*)::int`,
+    })
+    .from(flashcards)
+    .where(
+      and(
+        eq(flashcards.organizationId, organizationId),
+        inArray(flashcards.collectionId, collectionIds),
+        isNull(flashcards.archivedAt),
+      ),
+    )
+    .groupBy(flashcards.collectionId)
+  const answerRows = await tx
+    .select({
+      answers: sql<number>`count(*)::int`,
+      collectionId: studyAnswers.collectionId,
+      correctAnswers: sql<number>`count(*) filter (where ${studyAnswers.rating} = 'correct')::int`,
+      lastStudiedAt: max(studyAnswers.answeredAt),
+    })
+    .from(studyAnswers)
+    .innerJoin(
+      studySessions,
+      and(
+        eq(studyAnswers.organizationId, studySessions.organizationId),
+        eq(studyAnswers.sessionId, studySessions.id),
+      ),
+    )
+    .where(
+      and(
+        eq(studyAnswers.organizationId, organizationId),
+        inArray(studyAnswers.collectionId, collectionIds),
+        eq(studySessions.userId, viewerUserId),
+      ),
+    )
+    .groupBy(studyAnswers.collectionId)
 
   const stats = new Map<string, CollectionStatsRow>()
   for (const row of cardRows) {

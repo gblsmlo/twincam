@@ -11,6 +11,7 @@ bug stays when its cause and prevention are useful knowledge. Cite a record as
 
 | ID | State | Defect | Main evidence |
 | --- | --- | --- | --- |
+| BUG-001 | Resolved in `feat/language-analysis` | Concurrent queries stall a Bun SQL transaction | `pg_stat_activity` shows the connection `idle in transaction` after the first query of a `Promise.all` |
 
 ## Recording a new bug
 
