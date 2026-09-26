@@ -1,5 +1,4 @@
 import { Link, useRouter, useRouterState } from '@tanstack/react-router'
-import { clientEnv } from '@twincam/infra-env/client'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -20,9 +19,6 @@ import { useStudyStatus } from '../libs/study-status'
 const TOP_LEVEL_BREADCRUMBS = [
   { label: 'Dashboard', path: '/dashboard' },
   { label: 'Coleções', path: '/collections' },
-  { label: 'Novo deck', path: '/new-deck' },
-  { label: 'Adicionar frases', path: '/new-deck-phrases' },
-  { label: 'Flashcards', path: '/flashcards' },
   { label: 'Notificações', path: '/notifications' },
   { label: 'Projetos', path: '/projects' },
   { label: 'Organização', path: '/organization' },
@@ -31,14 +27,22 @@ const TOP_LEVEL_BREADCRUMBS = [
 ] as const
 
 function resolveTopLevelBreadcrumb(pathname: string): string {
-  return (
-    TOP_LEVEL_BREADCRUMBS.find(
-      (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
-    )?.label ?? 'Twinflash'
+  const breadcrumb = TOP_LEVEL_BREADCRUMBS.find(
+    (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
   )
+  if (breadcrumb) return breadcrumb.label
+  if (pathname.startsWith('/new-collection-cards')) return 'Adicionar cartões'
+  if (pathname.startsWith('/new-collection')) return 'Nova coleção'
+  if (pathname.startsWith('/flashcards')) return 'Coleção'
+  return 'Twinflash'
 }
 
-export function AppHeader() {
+interface AppHeaderProps {
+  /** Environment label shown at the end of the bar. It arrives by prop so the header never reads the environment: the route does. */
+  environment: string
+}
+
+export function AppHeader({ environment }: Readonly<AppHeaderProps>) {
   const router = useRouter()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const topLevel = resolveTopLevelBreadcrumb(pathname)
@@ -154,9 +158,7 @@ export function AppHeader() {
         >
           <Bell />
         </Button>
-        <span className='hidden text-muted-foreground text-xs lg:inline'>
-          {clientEnv.VITE_APP_ENV}
-        </span>
+        <span className='hidden text-muted-foreground text-xs lg:inline'>{environment}</span>
       </div>
     </header>
   )

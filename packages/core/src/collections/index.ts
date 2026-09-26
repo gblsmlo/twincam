@@ -2,12 +2,14 @@ export type {
   CollectionsRepository,
   CreateCollectionInput,
   CreateFlashcardInput,
+  UpdateCollectionInput,
+  UpdateFlashcardInput,
 } from './contracts'
 export {
   collectionColors,
   collectionDescriptionRule,
   collectionNameRule,
-  flashcardExampleRule,
+  flashcardNotesRule,
   flashcardTextRule,
 } from './field-rules'
 export type {
@@ -15,12 +17,16 @@ export type {
   CollectionListQuery,
   CollectionListResponse,
   CollectionResponse,
+  CollectionStats,
+  CollectionSummary,
   CreateCollectionRequest,
   CreateFlashcardRequest,
   Flashcard,
   FlashcardListQuery,
   FlashcardListResponse,
   FlashcardResponse,
+  UpdateCollectionRequest,
+  UpdateFlashcardRequest,
 } from './schemas'
 export {
   collectionErrorCodes,
@@ -29,13 +35,20 @@ export {
   collectionParamsSchema,
   collectionResponseSchema,
   collectionSchema,
+  collectionStatsSchema,
+  collectionSummarySchema,
   createCollectionRequestSchema,
   createFlashcardRequestSchema,
   flashcardListQuerySchema,
   flashcardListResponseSchema,
+  flashcardParamsSchema,
   flashcardResponseSchema,
   flashcardSchema,
+  updateCollectionRequestSchema,
+  updateFlashcardRequestSchema,
 } from './schemas'
+export { archiveCollection } from './use-cases/archive-collection'
+export { archiveFlashcard } from './use-cases/archive-flashcard'
 export type {
   CreateCollectionCommand,
   CreateCollectionDependencies,
@@ -46,3 +59,5 @@ export type {
   CreateFlashcardDependencies,
 } from './use-cases/create-flashcard'
 export { createFlashcard } from './use-cases/create-flashcard'
+export { updateCollection } from './use-cases/update-collection'
+export { updateFlashcard } from './use-cases/update-flashcard'

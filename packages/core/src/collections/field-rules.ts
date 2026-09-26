@@ -35,6 +35,6 @@ export const flashcardTextRule = {
   min: 1,
 } as const
 
-export const flashcardExampleRule = {
+export const flashcardNotesRule = {
   max: 2000,
 } as const

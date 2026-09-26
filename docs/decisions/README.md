@@ -44,8 +44,11 @@ the successor exists; the successor adds its own row here.
 | 019 | [the composition root owns the transaction boundary](019-the-composition-root-owns-the-transaction-boundary.md) | active |
 | 020 | [the column owns the field rule, the contract owns the shape](020-the-column-owns-the-field-rule.md) | active |
 | 021 | [the listing envelope carries a cursor, not a total](021-the-listing-envelope-carries-a-cursor-not-a-total.md) | active |
-| 022 | [the flashcard library is scoped to the active workspace](022-workspace-scoped-flashcard-library.md) | active |
+| 022 | [the flashcard library is scoped to the active workspace](022-workspace-scoped-flashcard-library.md) | active · refined by 026 |
 | 023 | [study sessions belong to their initiating user](023-study-sessions-belong-to-user.md) | active |
+| 024 | [flashcard progress uses completed-session XP and UTC activity days](024-flashcard-progress-rules.md) | active |
+| 025 | [flashcard content is archived and starter collections are workspace-provisioned](025-flashcard-content-lifecycle.md) | active |
+| 026 | [collections group a subject, flashcards hold study prompts](026-collections-and-flashcards-have-distinct-roles.md) | active |
 
 ## Historical
 

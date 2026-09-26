@@ -1,6 +1,11 @@
 import type { DomainError } from '../errors'
 import type { Result } from '../result'
-import type { AnswerStudyCardRequest, StartStudySessionRequest, StudySession } from './schemas'
+import type {
+  AnswerStudyCardRequest,
+  StartStudySessionRequest,
+  StudyProgress,
+  StudySession,
+} from './schemas'
 
 export type StudyRepository = {
   startSession(input: StartStudySessionInput): Promise<Result<StudySession, DomainError>>
@@ -13,6 +18,7 @@ export type StudyRepository = {
     sessionId: string
     userId: string
   }): Promise<Result<StudySession, DomainError>>
+  getProgress(input: { userId: string }): Promise<Result<StudyProgress, DomainError>>
 }
 
 export type StartStudySessionInput = StartStudySessionRequest & {

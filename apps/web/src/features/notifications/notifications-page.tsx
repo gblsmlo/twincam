@@ -1,3 +1,6 @@
+import { studyProgressQueryOptions } from '@features/study'
+import { useQuery } from '@tanstack/react-query'
+import type { StudyAchievementKey } from '@twincam/core/study'
 import { Button } from '@twincam/ui/components/button'
 import {
   Card,
@@ -6,97 +9,97 @@ import {
   CardHeader,
   CardTitle,
 } from '@twincam/ui/components/card'
-import { Bell, Check, Flame, Trophy } from 'lucide-react'
-import { useState } from 'react'
-import { AppPageHeader } from '../../components/app-page-header'
+import { Flame, Sparkles, Target, Trophy } from 'lucide-react'
+import type { ComponentType } from 'react'
+import { AppPageLayout } from '../../layouts/app-page-layout'
 
-const NOTIFICATIONS = [
-  {
-    id: 'streak',
-    title: 'Sua sequência está acesa',
-    description:
-      'Você estudou por 6 dias seguidos. Falta um dia para ganhar a medalha de uma semana.',
-    time: 'Hoje',
-    icon: Flame,
-    unread: true,
+const ACHIEVEMENT_CONTENT: Record<
+  StudyAchievementKey,
+  { detail: string; icon: ComponentType<{ className?: string }>; label: string }
+> = {
+  accuracy_90: {
+    detail: '90% de acerto em pelo menos 10 cartões',
+    icon: Target,
+    label: 'Precisão alta',
   },
-  {
-    id: 'level',
-    title: 'Você está perto do próximo nível',
-    description: 'Faltam 260 XP para desbloquear o nível Mestre.',
-    time: 'Ontem',
-    icon: Trophy,
-    unread: true,
+  first_session: {
+    detail: 'Você concluiu sua primeira sessão',
+    icon: Sparkles,
+    label: 'Primeiro passo',
   },
-  {
-    id: 'welcome',
-    title: 'Bem-vindo ao Twinflash',
-    description: 'Organize seus decks em coleções e pratique um pouco todos os dias.',
-    time: '22 set',
-    icon: Bell,
-    unread: false,
-  },
-] as const
+  streak_5: { detail: 'Você estudou em 5 dias seguidos', icon: Flame, label: 'Fogo aceso' },
+}
 
-export function NotificationsPage() {
-  const [allRead, setAllRead] = useState(false)
+export function NotificationsPage({ organizationId }: Readonly<{ organizationId: string }>) {
+  const progressQuery = useQuery(studyProgressQueryOptions(organizationId))
+  const achievements = progressQuery.data?.achievements
+    .filter((achievement) => achievement.unlockedAt !== null)
+    .sort((left, right) => (right.unlockedAt ?? '').localeCompare(left.unlockedAt ?? ''))
 
   return (
-    <main className='mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6 lg:p-8'>
-      <AppPageHeader
-        actions={
-          <Button disabled={allRead} onClick={() => setAllRead(true)} size='sm' variant='ghost'>
-            {allRead ? 'Tudo lido' : 'Marcar como lidas'}
-          </Button>
-        }
-        description='Acompanhe seus marcos e lembretes de estudo.'
-        title='Notificações'
-      />
-
+    <AppPageLayout
+      width='narrow'
+      description='Conquistas desbloqueadas durante suas sessões de estudo.'
+      title='Notificações'
+    >
       <Card>
         <CardHeader>
           <CardTitle>Atividade recente</CardTitle>
-          <CardDescription>Seus avisos ficam aqui para você não perder o ritmo.</CardDescription>
+          <CardDescription>Marcos reais do seu progresso neste espaço de estudo.</CardDescription>
         </CardHeader>
         <CardContent className='space-y-1'>
-          {NOTIFICATIONS.map(
-            ({ description, icon: Icon, id, time, title, unread: notificationUnread }) => {
-              const unread = notificationUnread && !allRead
+          {progressQuery.isPending ? (
+            <p className='p-4 text-muted-foreground text-sm' role='status'>
+              Carregando atividade…
+            </p>
+          ) : progressQuery.isError ? (
+            <div className='flex flex-col items-start gap-3 p-4'>
+              <p className='text-destructive text-sm' role='alert'>
+                Não foi possível carregar sua atividade.
+              </p>
+              <Button onClick={() => void progressQuery.refetch()} size='sm' variant='outline'>
+                Tentar novamente
+              </Button>
+            </div>
+          ) : achievements?.length ? (
+            achievements.map((achievement) => {
+              const content = ACHIEVEMENT_CONTENT[achievement.key]
+              const Icon = content.icon
+              const unlockedAt = new Date(achievement.unlockedAt ?? '')
+              const dateLabel = new Intl.DateTimeFormat('pt-BR', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+                timeZone: 'UTC',
+              }).format(unlockedAt)
 
               return (
-                <div
-                  className={`flex gap-4 rounded-xl p-4 ${unread ? 'bg-primary/5' : ''}`}
-                  key={id}
-                >
+                <div className='flex gap-4 rounded-xl p-4' key={achievement.key}>
                   <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
                     <Icon className='size-5' />
                   </span>
                   <div className='min-w-0 flex-1 space-y-1'>
                     <div className='flex flex-wrap items-start justify-between gap-2'>
-                      <p className='font-medium text-sm'>{title}</p>
-                      <span className='text-muted-foreground text-xs'>{time}</span>
+                      <p className='font-medium text-sm'>{content.label}</p>
+                      <time
+                        className='text-muted-foreground text-xs'
+                        dateTime={unlockedAt.toISOString()}
+                      >
+                        {dateLabel}
+                      </time>
                     </div>
-                    <p className='text-muted-foreground text-sm'>{description}</p>
+                    <p className='text-muted-foreground text-sm'>{content.detail}</p>
                   </div>
-                  {unread && (
-                    <>
-                      <span
-                        aria-hidden='true'
-                        className='mt-1 size-2 shrink-0 rounded-full bg-primary'
-                      />
-                      <span className='sr-only'>Não lida</span>
-                    </>
-                  )}
+                  <Trophy aria-hidden='true' className='mt-1 size-4 shrink-0 text-amber-500' />
                 </div>
               )
-            },
+            })
+          ) : (
+            <p className='p-4 text-muted-foreground text-sm'>
+              Nenhuma conquista desbloqueada ainda. Conclua uma sessão para começar.
+            </p>
           )}
         </CardContent>
       </Card>
-
-      <div className='flex items-center gap-2 text-muted-foreground text-xs'>
-        <Check className='size-4' /> Você está em dia com os avisos importantes.
-      </div>
-    </main>
+    </AppPageLayout>
   )
 }

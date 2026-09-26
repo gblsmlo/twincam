@@ -12,5 +12,6 @@ export const createDrizzleStudyRepository = (organizationId: string): StudyRepos
     getSession: (input) => inWorkspace((operations) => operations.getSession(input)),
     answerCard: (input) => inWorkspace((operations) => operations.answerCard(input)),
     abandonSession: (input) => inWorkspace((operations) => operations.abandonSession(input)),
+    getProgress: (input) => inWorkspace((operations) => operations.getProgress(input)),
   }
 }

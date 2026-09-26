@@ -18,7 +18,7 @@ export const Route = createRootRouteWithContext<{
       { title: clientEnv.VITE_APP_NAME },
       {
         name: 'description',
-        content: 'Twinflash: prática de Português para Inglês com cartões e pronúncia.',
+        content: 'Twinflash: organize assuntos em coleções e estude com cartões de frente e verso.',
       },
     ],
   }),

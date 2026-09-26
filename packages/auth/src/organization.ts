@@ -1,5 +1,6 @@
 import { db } from '@twincam/infra-database/client'
 import { members, notificationOutbox, sessions } from '@twincam/infra-database/schema'
+import { seedDefaultCollections } from '@twincam/infra-database/seed-default-collections'
 import { serverEnv } from '@twincam/infra-env/server'
 import { auditEvent } from '@twincam/observability/runtime'
 import { APIError } from 'better-auth'
@@ -105,6 +106,20 @@ export const organizationOptions = {
         organizationId: organization.id,
         subjectUserId: user.id,
       })
+    },
+    afterCreateOrganization: async ({ organization, user }) => {
+      try {
+        await seedDefaultCollections(organization.id, user.id)
+        await auditOrganizationEvent('organization starter decks provisioned', {
+          organizationId: organization.id,
+          subjectUserId: user.id,
+        })
+      } catch {
+        await auditOrganizationEvent('organization starter deck provisioning failed', {
+          organizationId: organization.id,
+          subjectUserId: user.id,
+        })
+      }
     },
     afterCreateInvitation: async ({ invitation, inviter, organization }) => {
       await auditOrganizationEvent('organization invitation created', {

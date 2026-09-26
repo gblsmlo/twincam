@@ -21,8 +21,8 @@ import { Route as authenticatedAcceptInvitationRouteImport } from './routes/(aut
 import { Route as authenticatedCollectionsRouteImport } from './routes/(authenticated)/collections'
 import { Route as authenticatedDashboardRouteImport } from './routes/(authenticated)/dashboard'
 import { Route as authenticatedFlashcardsRouteImport } from './routes/(authenticated)/flashcards'
-import { Route as authenticatedNewDeckRouteImport } from './routes/(authenticated)/new-deck'
-import { Route as authenticatedNewDeckPhrasesRouteImport } from './routes/(authenticated)/new-deck-phrases'
+import { Route as authenticatedNewCollectionRouteImport } from './routes/(authenticated)/new-collection'
+import { Route as authenticatedNewCollectionCardsRouteImport } from './routes/(authenticated)/new-collection-cards'
 import { Route as authenticatedNotificationsRouteImport } from './routes/(authenticated)/notifications'
 import { Route as authenticatedOnboardingRouteImport } from './routes/(authenticated)/onboarding'
 import { Route as authenticatedOrganizationRouteImport } from './routes/(authenticated)/organization'
@@ -90,15 +90,16 @@ const authenticatedFlashcardsRoute = authenticatedFlashcardsRouteImport.update({
   path: '/flashcards',
   getParentRoute: () => authenticatedRouteRoute,
 } as any)
-const authenticatedNewDeckRoute = authenticatedNewDeckRouteImport.update({
-  id: '/new-deck',
-  path: '/new-deck',
-  getParentRoute: () => authenticatedRouteRoute,
-} as any)
-const authenticatedNewDeckPhrasesRoute =
-  authenticatedNewDeckPhrasesRouteImport.update({
-    id: '/new-deck-phrases',
-    path: '/new-deck-phrases',
+const authenticatedNewCollectionRoute =
+  authenticatedNewCollectionRouteImport.update({
+    id: '/new-collection',
+    path: '/new-collection',
+    getParentRoute: () => authenticatedRouteRoute,
+  } as any)
+const authenticatedNewCollectionCardsRoute =
+  authenticatedNewCollectionCardsRouteImport.update({
+    id: '/new-collection-cards',
+    path: '/new-collection-cards',
     getParentRoute: () => authenticatedRouteRoute,
   } as any)
 const authenticatedNotificationsRoute =
@@ -147,8 +148,8 @@ export interface FileRoutesByFullPath {
   '/collections': typeof authenticatedCollectionsRoute
   '/dashboard': typeof authenticatedDashboardRoute
   '/flashcards': typeof authenticatedFlashcardsRoute
-  '/new-deck': typeof authenticatedNewDeckRoute
-  '/new-deck-phrases': typeof authenticatedNewDeckPhrasesRoute
+  '/new-collection': typeof authenticatedNewCollectionRoute
+  '/new-collection-cards': typeof authenticatedNewCollectionCardsRoute
   '/notifications': typeof authenticatedNotificationsRoute
   '/onboarding': typeof authenticatedOnboardingRoute
   '/organization': typeof authenticatedOrganizationRoute
@@ -167,8 +168,8 @@ export interface FileRoutesByTo {
   '/collections': typeof authenticatedCollectionsRoute
   '/dashboard': typeof authenticatedDashboardRoute
   '/flashcards': typeof authenticatedFlashcardsRoute
-  '/new-deck': typeof authenticatedNewDeckRoute
-  '/new-deck-phrases': typeof authenticatedNewDeckPhrasesRoute
+  '/new-collection': typeof authenticatedNewCollectionRoute
+  '/new-collection-cards': typeof authenticatedNewCollectionCardsRoute
   '/notifications': typeof authenticatedNotificationsRoute
   '/onboarding': typeof authenticatedOnboardingRoute
   '/organization': typeof authenticatedOrganizationRoute
@@ -190,8 +191,8 @@ export interface FileRoutesById {
   '/(authenticated)/collections': typeof authenticatedCollectionsRoute
   '/(authenticated)/dashboard': typeof authenticatedDashboardRoute
   '/(authenticated)/flashcards': typeof authenticatedFlashcardsRoute
-  '/(authenticated)/new-deck': typeof authenticatedNewDeckRoute
-  '/(authenticated)/new-deck-phrases': typeof authenticatedNewDeckPhrasesRoute
+  '/(authenticated)/new-collection': typeof authenticatedNewCollectionRoute
+  '/(authenticated)/new-collection-cards': typeof authenticatedNewCollectionCardsRoute
   '/(authenticated)/notifications': typeof authenticatedNotificationsRoute
   '/(authenticated)/onboarding': typeof authenticatedOnboardingRoute
   '/(authenticated)/organization': typeof authenticatedOrganizationRoute
@@ -212,8 +213,8 @@ export interface FileRouteTypes {
     | '/collections'
     | '/dashboard'
     | '/flashcards'
-    | '/new-deck'
-    | '/new-deck-phrases'
+    | '/new-collection'
+    | '/new-collection-cards'
     | '/notifications'
     | '/onboarding'
     | '/organization'
@@ -232,8 +233,8 @@ export interface FileRouteTypes {
     | '/collections'
     | '/dashboard'
     | '/flashcards'
-    | '/new-deck'
-    | '/new-deck-phrases'
+    | '/new-collection'
+    | '/new-collection-cards'
     | '/notifications'
     | '/onboarding'
     | '/organization'
@@ -254,8 +255,8 @@ export interface FileRouteTypes {
     | '/(authenticated)/collections'
     | '/(authenticated)/dashboard'
     | '/(authenticated)/flashcards'
-    | '/(authenticated)/new-deck'
-    | '/(authenticated)/new-deck-phrases'
+    | '/(authenticated)/new-collection'
+    | '/(authenticated)/new-collection-cards'
     | '/(authenticated)/notifications'
     | '/(authenticated)/onboarding'
     | '/(authenticated)/organization'
@@ -356,18 +357,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authenticatedFlashcardsRouteImport
       parentRoute: typeof authenticatedRouteRoute
     }
-    '/(authenticated)/new-deck': {
-      id: '/(authenticated)/new-deck'
-      path: '/new-deck'
-      fullPath: '/new-deck'
-      preLoaderRoute: typeof authenticatedNewDeckRouteImport
+    '/(authenticated)/new-collection': {
+      id: '/(authenticated)/new-collection'
+      path: '/new-collection'
+      fullPath: '/new-collection'
+      preLoaderRoute: typeof authenticatedNewCollectionRouteImport
       parentRoute: typeof authenticatedRouteRoute
     }
-    '/(authenticated)/new-deck-phrases': {
-      id: '/(authenticated)/new-deck-phrases'
-      path: '/new-deck-phrases'
-      fullPath: '/new-deck-phrases'
-      preLoaderRoute: typeof authenticatedNewDeckPhrasesRouteImport
+    '/(authenticated)/new-collection-cards': {
+      id: '/(authenticated)/new-collection-cards'
+      path: '/new-collection-cards'
+      fullPath: '/new-collection-cards'
+      preLoaderRoute: typeof authenticatedNewCollectionCardsRouteImport
       parentRoute: typeof authenticatedRouteRoute
     }
     '/(authenticated)/notifications': {
@@ -440,8 +441,8 @@ interface authenticatedRouteRouteChildren {
   authenticatedCollectionsRoute: typeof authenticatedCollectionsRoute
   authenticatedDashboardRoute: typeof authenticatedDashboardRoute
   authenticatedFlashcardsRoute: typeof authenticatedFlashcardsRoute
-  authenticatedNewDeckRoute: typeof authenticatedNewDeckRoute
-  authenticatedNewDeckPhrasesRoute: typeof authenticatedNewDeckPhrasesRoute
+  authenticatedNewCollectionRoute: typeof authenticatedNewCollectionRoute
+  authenticatedNewCollectionCardsRoute: typeof authenticatedNewCollectionCardsRoute
   authenticatedNotificationsRoute: typeof authenticatedNotificationsRoute
   authenticatedOnboardingRoute: typeof authenticatedOnboardingRoute
   authenticatedOrganizationRoute: typeof authenticatedOrganizationRoute
@@ -455,8 +456,8 @@ const authenticatedRouteRouteChildren: authenticatedRouteRouteChildren = {
   authenticatedCollectionsRoute: authenticatedCollectionsRoute,
   authenticatedDashboardRoute: authenticatedDashboardRoute,
   authenticatedFlashcardsRoute: authenticatedFlashcardsRoute,
-  authenticatedNewDeckRoute: authenticatedNewDeckRoute,
-  authenticatedNewDeckPhrasesRoute: authenticatedNewDeckPhrasesRoute,
+  authenticatedNewCollectionRoute: authenticatedNewCollectionRoute,
+  authenticatedNewCollectionCardsRoute: authenticatedNewCollectionCardsRoute,
   authenticatedNotificationsRoute: authenticatedNotificationsRoute,
   authenticatedOnboardingRoute: authenticatedOnboardingRoute,
   authenticatedOrganizationRoute: authenticatedOrganizationRoute,

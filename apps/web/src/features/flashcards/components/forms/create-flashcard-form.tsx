@@ -2,6 +2,7 @@ import { useCreateFlashcardForm } from '@features/collections'
 import type { CreateFlashcardRequest } from '@twincam/core/collections'
 import { Button } from '@twincam/ui/components/button'
 import { Input } from '@twincam/ui/components/input'
+import { Label } from '@twincam/ui/components/label'
 import { Textarea } from '@twincam/ui/components/textarea'
 import type { UseFormReturn } from 'react-hook-form'
 
@@ -17,38 +18,47 @@ export function CreateFlashcardFormFields({
   return (
     <form className='grid gap-3 sm:grid-cols-2' onSubmit={onSubmit}>
       <div className='space-y-2'>
+        <Label htmlFor='flashcard-front'>Frente</Label>
         <Input
-          aria-label='Frente em português'
-          placeholder='Frente em português'
-          {...form.register('portuguese')}
+          aria-describedby={form.formState.errors.front ? 'flashcard-front-error' : undefined}
+          aria-invalid={Boolean(form.formState.errors.front)}
+          id='flashcard-front'
+          placeholder='Pergunta, termo ou desafio'
+          {...form.register('front')}
         />
-        {form.formState.errors.portuguese && (
-          <p className='text-destructive text-sm' role='alert'>
-            {form.formState.errors.portuguese.message}
+        {form.formState.errors.front && (
+          <p className='text-destructive text-sm' id='flashcard-front-error' role='alert'>
+            {form.formState.errors.front.message}
           </p>
         )}
       </div>
       <div className='space-y-2'>
+        <Label htmlFor='flashcard-back'>Verso</Label>
         <Input
-          aria-label='Verso em inglês'
-          placeholder='Verso em inglês'
-          {...form.register('english')}
+          aria-describedby={form.formState.errors.back ? 'flashcard-back-error' : undefined}
+          aria-invalid={Boolean(form.formState.errors.back)}
+          id='flashcard-back'
+          placeholder='Resposta ou explicação'
+          {...form.register('back')}
         />
-        {form.formState.errors.english && (
-          <p className='text-destructive text-sm' role='alert'>
-            {form.formState.errors.english.message}
+        {form.formState.errors.back && (
+          <p className='text-destructive text-sm' id='flashcard-back-error' role='alert'>
+            {form.formState.errors.back.message}
           </p>
         )}
       </div>
       <div className='space-y-2 sm:col-span-2'>
+        <Label htmlFor='flashcard-notes'>Observações (opcional)</Label>
         <Textarea
-          aria-label='Exemplo opcional'
-          placeholder='Exemplo (opcional)'
-          {...form.register('example')}
+          aria-describedby={form.formState.errors.notes ? 'flashcard-notes-error' : undefined}
+          aria-invalid={Boolean(form.formState.errors.notes)}
+          id='flashcard-notes'
+          placeholder='Contexto ou lembrete adicional'
+          {...form.register('notes')}
         />
-        {form.formState.errors.example && (
-          <p className='text-destructive text-sm' role='alert'>
-            {form.formState.errors.example.message}
+        {form.formState.errors.notes && (
+          <p className='text-destructive text-sm' id='flashcard-notes-error' role='alert'>
+            {form.formState.errors.notes.message}
           </p>
         )}
       </div>

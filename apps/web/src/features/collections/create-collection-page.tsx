@@ -14,32 +14,42 @@ import {
 } from '@twincam/ui/components/popover'
 import { Textarea } from '@twincam/ui/components/textarea'
 import { type FormEvent, useState } from 'react'
-import { AppPageHeader } from '../../components/app-page-header'
-import { deckColors } from './deck-colors'
+import { AppPageLayout } from '../../layouts/app-page-layout'
+import { collectionColorOptions } from './collection-colors'
 import { createCollection } from './http/create-collection'
 import { collectionsQueryKey } from './query-options'
 
-const DECK_COLORS = Object.entries(deckColors).map(([id, color]) => ({ id, ...color }))
+const COLLECTION_COLORS = Object.entries(collectionColorOptions).map(([id, color]) => ({
+  id,
+  ...color,
+}))
 
-export function CreateDeckPage() {
+export function CreateCollectionPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
+  const [nameError, setNameError] = useState<string>()
   const [description, setDescription] = useState('')
   const [selectedColorId, setSelectedColorId] = useState('gray')
-  const selectedColor = deckColors[selectedColorId as keyof typeof deckColors]
+  const selectedColor =
+    collectionColorOptions[selectedColorId as keyof typeof collectionColorOptions]
   const [colorPickerOpen, setColorPickerOpen] = useState(false)
-  const createDeckMutation = useMutation({
+  const createCollectionMutation = useMutation({
     mutationFn: createCollection,
     onSuccess: async (collection) => {
       await queryClient.invalidateQueries({ queryKey: collectionsQueryKey })
-      await navigate({ to: '/new-deck-phrases', search: { collectionId: collection.id } })
+      await navigate({ to: '/new-collection-cards', search: { collectionId: collection.id } })
     },
   })
 
-  function saveDeck(event: FormEvent<HTMLFormElement>) {
+  function saveCollection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    createDeckMutation.mutate({
+    if (!name.trim()) {
+      setNameError('Informe um nome para a coleção.')
+      return
+    }
+    setNameError(undefined)
+    createCollectionMutation.mutate({
       color: selectedColorId as Collection['color'],
       description,
       name: name.trim(),
@@ -47,22 +57,20 @@ export function CreateDeckPage() {
   }
 
   return (
-    <main className='mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 overflow-y-auto p-4 sm:p-6 lg:p-8'>
-      <AppPageHeader
-        actions={
-          <Button
-            disabled={!name.trim() || createDeckMutation.isPending}
-            form='create-deck-form'
-            type='submit'
-          >
-            {createDeckMutation.isPending ? 'Salvando…' : 'Salvar e adicionar frases'}
-          </Button>
-        }
-        description='Crie um espaço para organizar suas frases e palavras.'
-        title='Adicionar novo deck'
-      />
-
-      <form id='create-deck-form' onSubmit={saveDeck}>
+    <AppPageLayout
+      actions={
+        <Button
+          disabled={!name.trim() || createCollectionMutation.isPending}
+          form='create-collection-form'
+          type='submit'
+        >
+          {createCollectionMutation.isPending ? 'Salvando…' : 'Salvar e adicionar cartões'}
+        </Button>
+      }
+      description='Crie um assunto para reunir cartões de estudo relacionados.'
+      title='Nova coleção'
+    >
+      <form id='create-collection-form' onSubmit={saveCollection}>
         <div className='relative block w-full rounded-[1.5rem] pb-4'>
           <div
             aria-hidden='true'
@@ -76,25 +84,33 @@ export function CreateDeckPage() {
             <CardHeader className='gap-3 px-5 pb-3 pt-5 sm:px-6'>
               <div className='space-y-3'>
                 <div className='space-y-1.5'>
-                  <Label htmlFor='deck-name'>Nome do deck</Label>
+                  <Label htmlFor='collection-name'>Nome da coleção</Label>
                   <Input
-                    aria-label='Título do deck'
+                    aria-describedby={nameError ? 'collection-name-error' : undefined}
+                    aria-invalid={Boolean(nameError)}
                     className='[&_input]:text-lg [&_input]:font-medium'
-                    id='deck-name'
-                    onChange={(event) => setName(event.target.value)}
-                    placeholder='Ex.: Inglês para viagens'
+                    id='collection-name'
+                    onChange={(event) => {
+                      setName(event.target.value)
+                      if (event.target.value.trim()) setNameError(undefined)
+                    }}
+                    placeholder='Ex.: Harry Potter'
                     required
                     value={name}
                   />
+                  {nameError && (
+                    <p className='text-destructive text-sm' id='collection-name-error' role='alert'>
+                      {nameError}
+                    </p>
+                  )}
                 </div>
                 <div className='space-y-1.5'>
-                  <Label htmlFor='deck-description'>Descrição</Label>
+                  <Label htmlFor='collection-description'>Descrição</Label>
                   <Textarea
-                    aria-label='Descrição do deck'
                     className='min-h-24'
-                    id='deck-description'
+                    id='collection-description'
                     onChange={(event) => setDescription(event.target.value)}
-                    placeholder='Descreva o objetivo deste deck'
+                    placeholder='Descreva o assunto desta coleção'
                     value={description}
                   />
                 </div>
@@ -103,16 +119,16 @@ export function CreateDeckPage() {
             <CardFooter className='flex-col items-stretch gap-4 border-t px-5 py-4 sm:px-6'>
               <div className='flex items-center justify-between gap-4'>
                 <div className='space-y-1'>
-                  <Label htmlFor='deck-color'>Cor do deck</Label>
+                  <Label htmlFor='collection-color'>Cor da coleção</Label>
                   <p className='text-muted-foreground text-xs'>Escolha o tom do shape do card.</p>
                 </div>
                 <Popover onOpenChange={(open) => setColorPickerOpen(open)} open={colorPickerOpen}>
                   <PopoverTrigger
                     render={
                       <Button
-                        aria-label='Escolher cor do deck'
+                        aria-label='Escolher cor da coleção'
                         className='min-w-40 justify-start'
-                        id='deck-color'
+                        id='collection-color'
                         type='button'
                         variant='outline'
                       />
@@ -136,24 +152,20 @@ export function CreateDeckPage() {
                           A cor aparece no shape atrás do card.
                         </PopoverDescription>
                       </div>
-                      <div
-                        aria-label='Cores disponíveis'
-                        className='grid grid-cols-5 gap-2'
-                        role='listbox'
-                      >
-                        {DECK_COLORS.map((color) => {
+                      <fieldset className='grid grid-cols-5 gap-2'>
+                        <legend className='sr-only'>Cores disponíveis</legend>
+                        {COLLECTION_COLORS.map((color) => {
                           const selected = selectedColorId === color.id
                           return (
                             <button
                               aria-label={color.name}
-                              aria-selected={selected}
-                              className={`size-10 rounded-xl border transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${selected ? 'ring-2 ring-primary ring-offset-2' : ''}`}
+                              aria-pressed={selected}
+                              className={`size-10 rounded-xl border transition-transform motion-reduce:transition-none motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${selected ? 'ring-2 ring-primary ring-offset-2' : ''}`}
                               key={color.id}
                               onClick={() => {
                                 setSelectedColorId(color.id)
                                 setColorPickerOpen(false)
                               }}
-                              role='option'
                               style={{
                                 backgroundColor: color.background,
                                 borderColor: color.border,
@@ -164,7 +176,7 @@ export function CreateDeckPage() {
                             </button>
                           )
                         })}
-                      </div>
+                      </fieldset>
                     </div>
                   </PopoverPopup>
                 </Popover>
@@ -172,12 +184,13 @@ export function CreateDeckPage() {
             </CardFooter>
           </Card>
         </div>
-        {createDeckMutation.isError && (
+        {createCollectionMutation.isError && (
           <p className='text-destructive text-sm' role='alert'>
-            {createDeckMutation.error.message || 'Não foi possível salvar o deck. Tente novamente.'}
+            {createCollectionMutation.error.message ||
+              'Não foi possível salvar a coleção. Tente novamente.'}
           </p>
         )}
       </form>
-    </main>
+    </AppPageLayout>
   )
 }

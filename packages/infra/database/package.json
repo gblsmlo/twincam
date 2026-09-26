@@ -19,6 +19,7 @@
     "./schema": "./src/schema.ts",
     "./schemas/projects": "./src/schemas/projects.ts",
     "./schemas/collections": "./src/schemas/collections.ts",
+    "./seed-default-collections": "./src/seed-default-collections.ts",
     "./workspace": "./src/workspace.ts"
   },
   "dependencies": {

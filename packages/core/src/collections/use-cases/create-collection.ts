@@ -1,10 +1,8 @@
 import type { CollectionsRepository } from '../contracts'
-import type { Collection } from '../schemas'
+import type { Collection, CreateCollectionRequest } from '../schemas'
 
-export type CreateCollectionCommand = {
+export type CreateCollectionCommand = CreateCollectionRequest & {
   actorUserId: string
-  description?: string
-  name: string
 }
 
 export type CreateCollectionDependencies = {
@@ -18,6 +16,7 @@ export const createCollection = async (
 ): Promise<Collection> => {
   return repository.createCollection({
     collectionId: generateId(),
+    color: command.color,
     createdByUserId: command.actorUserId,
     description: command.description?.trim() || null,
     name: command.name.trim(),

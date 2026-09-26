@@ -1,23 +1,26 @@
 # Plano E2E — primeira versão do Twinflash
 
-Estado: em execução; fases 0, 2 e 3 implementadas. A fatia de persistência de coleções e cartões já começou
-em `2026-09-persistencia-flashcards.md`; este documento amplia o alvo para a
-primeira versão demonstrável de ponta a ponta. As alterações locais existentes
-continuam sendo trabalho em andamento, não evidência de que os critérios abaixo
-já estejam satisfeitos.
+Estado: fases 0, 2, 3, 4 e 6 implementadas. Persistência e autorização foram
+entregues junto das fatias 2–4; a fase 5 concluiu o endurecimento estático de
+interface. Testes automatizados e QA manual das fases 5–6 ainda faltam para
+aceitar a v1 como pronta. Este documento amplia o plano de persistência em
+`2026-09-persistencia-flashcards.md` para uma primeira versão demonstrável de
+ponta a ponta. O vocabulário e o modelo de cartão atuais seguem a [Decision
+026](../decisions/README.md); trechos do escopo histórico abaixo ainda usam o
+modelo inicial de deck e conteúdo bilíngue.
 
 ## Objetivo de produto
 
-Uma pessoa consegue entrar, encontrar ou criar um deck, adicionar cartões,
-estudá-los com resposta, áudio e avaliação, terminar uma sessão e ver progresso
-e recompensas coerentes depois de atualizar ou voltar ao app.
+Uma pessoa consegue entrar, criar uma coleção por assunto, adicionar cartões de
+estudo com conteúdos variados, avaliá-los numa sessão e ver seu progresso ao
+voltar ao app. O modelo atual segue a [Decision 026](../decisions/README.md).
 
 ## O que o mock já comunica
 
 - A navegação tem painel, coleções/decks, cartões, notificações e área de conta.
 - O deck tem nome, descrição, cor e escolha público/privado; a criação segue
   para inclusão de frases em português e inglês.
-- O estudo mostra a frente, revela a tradução, reproduz pronúncia e permite
+- O estudo mostra a frente, revela o verso e permite
   marcar “acertei” ou “preciso revisar”.
 - O painel apresenta XP, nível, sequência, precisão, dias estudados e conquistas.
 - O visual já sugere catálogo de decks, mas a lista atual é de dados da
@@ -33,19 +36,21 @@ tratados como regra até serem substituídos por eventos e cálculos definidos.
   organização é obrigatório para os recursos privados.
 - Há trabalho local de contratos, tabelas, migration, API, Web, síntese de fala
   e uma jornada Playwright para criar coleção/cartão e estudar.
-- O modelo persistido atual chama o contêiner de **coleção**. O mock chama-o de
-  **deck** e inclui cor e visibilidade; ainda não há persistência dessas
-  propriedades nem catálogo público.
-- A criação visual do deck e das frases ainda não grava os dados nesse fluxo.
-- A revisão reinicia cartões em ciclo, marca XP na memória e não registra
-  resposta, sessão, progresso ou pontuação no servidor.
-- Dashboard e notificações exibem métricas e eventos fixos. Áudio depende de
-  um serviço configurado e tem fallback do navegador.
+- A coleção é o assunto que reúne cartões; cada cartão guarda uma frente, um
+  verso e observações opcionais. A cor é persistida; publicação e catálogo entre
+  organizações não fazem parte desta versão.
+- Coleções, cartões, sessões e respostas são persistidos; o dashboard deriva
+  XP, precisão, sequência e conquistas desses registros.
+- Notificações listam conquistas desbloqueadas em sessões reais; lembretes push
+  e e-mail seguem fora da v1.
 
 ## Decisões de produto adotadas
 
-1. **Deck e coleção:** são o mesmo agregado: um deck contém cartões. A API e o
-   banco continuam usando `collection` nesta etapa; a interface usa “deck”.
+1. **Coleção e flashcard:** a coleção agrupa cartões por assunto; o flashcard é
+   um prompt e uma resposta revisável, com observações opcionais. Uma coleção
+   pode misturar objetivos como personagens, feitiços e acontecimentos. A
+   biblioteca entra pela coleção, sem uma área paralela de flashcards. Ver
+   [Decision 026](../decisions/README.md).
 2. **Dono dos dados:** decks e cartões são compartilhados pelos membros da
    organização ativa. A organização é o limite de isolamento; o criador fica
    registrado para atribuição, sem exclusividade. Ver [Decision 022](../decisions/README.md).
@@ -55,21 +60,21 @@ tratados como regra até serem substituídos por eventos e cálculos definidos.
 4. **Avaliação e score:** “acertei” e “preciso revisar” são autoavaliações; uma
    resposta aceita por cartão encerra a etapa, e a mesma resposta repetida é
    idempotente. A sessão tem limite de 20 cartões, selecionados em ordem de
-   criação. XP e score continuam para a fase 4; não são concedidos nesta fase.
+   criação. Cada acerto vale 10 XP, concedidos quando a sessão completa; cada
+   nível requer 250 XP. Ver [Decision 024](../decisions/README.md).
 5. **Aprendizagem:** “preciso revisar” fica registrado como resposta e não
    repete o cartão nesta sessão. Repetição espaçada formal fica fora desta
    fase.
-6. **Áudio:** confirmar idiomas/voz, fallback permitido e política de custo,
-   cache e limite de texto. O cliente não escolhe livremente `voiceId` e não
-   recebe chaves do fornecedor.
+6. **Áudio:** a revisão genérica não oferece pronúncia atrelada ao inglês. O
+   contrato de fala do servidor permanece independente do fluxo de flashcards.
 7. **Gamer / gamificação:** este plano interpreta “Gamer” como perfil/progresso
    gamificado. Confirmar se inclui ranking entre pessoas. Recomendação v1:
    XP, nível, sequência e conquistas pessoais; sem leaderboard ou competição
    pública até regras de privacidade e antifraude estarem definidas.
 
-As regras de estudo, score, áudio e gamificação seguem abertas para suas
-respectivas fases. As decisões desta biblioteca estão registradas em Decision
-022 e não justificam novos contratos de visibilidade.
+O ownership da biblioteca e das sessões, além das regras de score e atividade,
+está registrado em [Decisions 022–024](../decisions/README.md). Cache/custo do
+áudio e fuso configurável por usuário permanecem fora desta entrega.
 
 ## Pilares e critérios da primeira versão
 
@@ -208,6 +213,10 @@ em hipótese conflitante com o agregado final.
 
 ### Fase 1 — domínio, persistência e autorização
 
+Estado: contratos, persistência e isolamento foram incorporados às fatias das
+fases 2–4. Migração em banco limpo, rollback e cobertura negativa completa de
+isolamento ainda dependem das validações de integração desta matriz.
+
 - Core: contratos públicos, invariantes, casos de uso e resultados esperados.
 - Database/API: schema e migration, adaptadores, endpoints, paginação e
   autorização coerentes com catálogo e biblioteca.
@@ -268,21 +277,82 @@ executados nesta entrega.
 
 ### Fase 4 — score e gamer
 
-- Calcular score no servidor e atualizar dashboard com dados persistidos.
-- Incluir XP, nível, sequência e conquistas pessoais conforme regras aprovadas.
-- Substituir notificações fixas ou remover/suspender a tela para v1; não
-  anunciar marcos sem evento real.
+Estado: implementada. As regras estão em [Decision 024](../decisions/README.md).
 
-**Aceite:** repetir uma resposta não duplica score; painel/resumo permanecem
-coerentes após reload, sessão simultânea e mudança de dia/fuso; conquistas são
-concedidas uma vez.
+- Calcular score no servidor e atualizar dashboard com dados persistidos.
+- Conceder 10 XP por acerto quando a sessão conclui; níveis avançam a cada
+  250 XP. Respostas de sessões abandonadas entram na precisão, mas não dão XP.
+- Calcular precisão sobre respostas aceitas, sequência em dias UTC concluídos
+  e persistir uma vez as conquistas de primeira sessão, 5 dias seguidos e 90%
+  de acerto em uma sessão de ao menos 10 cartões.
+- Conectar resumo da sessão e dashboard ao XP e às métricas persistidas;
+  diferenciar estado vazio, carregamento e falha ao carregar progresso.
+- Substituir notificações demonstrativas por marcos desbloqueados em sessões
+  reais; não anunciar progresso sem evento persistido.
+
+**Aceite implementado:** XP é gravado na transição única para concluída; retry
+não duplica pontos; as respostas alimentam a precisão e os dias ativos; o
+dashboard lê métricas e conquistas do workspace e usuário ativos, e a tela de
+notificações lista apenas conquistas efetivamente desbloqueadas. Migration 0009
+aplicada localmente; lint e typecheck passam. Testes automatizados não foram
+executados nesta entrega. O fuso permanece UTC até existir preferência por
+usuário.
 
 ### Fase 5 — endurecimento e entrega
 
-- Rever acessibilidade/teclado e tamanhos mobile em criação, catálogo e estudo.
-- Cobrir vazios, dados inválidos, indisponibilidade da API/voz e recuperação.
-- Rodar validações proporcionais, revisar diff e atualizar este plano com o
-  que foi efetivamente entregue e com gaps assumidos.
+Estado: endurecimento estático de interface concluído; o aceite final aguarda
+execução de testes automatizados e QA manual.
+
+- Formulários de coleção e cartão têm rótulos explícitos, erros associados aos
+  campos e mensagens recuperáveis; criação de coleção rejeita nome só com espaços.
+- Seletor de cor usa controles nativos de botão com estado pressionado e grupo
+  rotulado, navegáveis pelo teclado sem simular um listbox incompleto.
+- Catálogo e cartões oferecem retry em erro inicial e em paginação; quando há
+  dados em cache, preservam a lista e permitem sincronizar de novo.
+- O formulário em lote de cartões protege leitura, gravação e limpeza do rascunho local;
+  falhas parciais mantêm os cartões não salvos para nova tentativa.
+- No estudo, cada cartão esconde a resposta novamente, move o foco para a nova
+  frente, oferece recuperação de conflito/rede e mantém as ações confortáveis
+  para toque em telas estreitas. A sessão reaproveita respostas em cache quando
+  a atualização falha.
+- Animações de hover e foco respeitam `prefers-reduced-motion`.
+
+**Validação executada:** `bun run lint:ci`, typecheck do Web e Storybook e
+`git diff --check` passam. Testes automatizados, teste visual em viewport
+mobile e verificação com leitor de tela não foram executados nesta fase.
+
+**Gaps para aceitar a v1:** ainda executar testes unitários/integração, E2E e
+Storybook previstos na matriz; verificar a experiência em navegador mobile e
+leitor de tela; exercitar voz remota e fallback do navegador. A fase implementa
+os caminhos de recuperação, mas a matriz continua sendo o critério de aceite.
+
+### Fase 6 — gestão e provisionamento de decks
+
+Estado: implementação concluída; testes e QA visual ainda pendentes.
+
+- Provisionar os seis decks e seus cartões iniciais, com IDs estáveis por
+  organização, ao criar uma organização; manter o seed de demonstração repetível.
+- Permitir editar nome, descrição e cor dos decks, editar o conteúdo dos
+  cartões e arquivar decks/cartões pela interface e API.
+- Ocultar itens arquivados das listas e de novas sessões. Manter as linhas e
+  respostas associadas para que sessões anteriores continuem consultáveis.
+- Executar provisionamento sob contexto RLS da organização e tornar a operação
+  idempotente para suportar repetição após falha parcial.
+- Exibir ações de edição e arquivamento na biblioteca de decks e na lista de
+  cartões, com confirmação para arquivamento e retorno de erro recuperável.
+
+**Aceite:** nova organização recebe seis decks e o conteúdo de seed sem uma
+ação manual; repetir o provisionamento não duplica nem restaura conteúdo que a
+pessoa já editou; edição e arquivamento respeitam organização ativa; cartões e
+decks arquivados não iniciam sessões novas e não apagam o histórico existente.
+
+**Implementado:** o hook da criação da organização semeia os decks via Drizzle;
+o onboarding repete a operação idempotente e oferece retry em falha. A migração
+0010 adiciona timestamps de arquivamento; as operações de edição e arquivo
+passam pelo repository de workspace. `bun run typecheck`, `bun run lint:ci` e
+`git diff --check` passam; testes automatizados e QA visual não foram
+executados nesta fase. A migração 0010 foi gerada pelo Drizzle e aplicada ao
+banco local.
 
 ## Matriz de validação
 
@@ -319,14 +389,14 @@ concedidas uma vez.
 ### E2E Playwright
 
 1. **Acesso inicial:** nova conta cria organização e encontra onboarding de
-   biblioteca vazia com CTA para criar primeiro deck.
-2. **Criação:** criar deck e pelo menos dois cartões, recarregar e conferir
+   biblioteca vazia com CTA para criar primeira coleção.
+2. **Criação:** criar coleção e pelo menos dois cartões, recarregar e conferir
    persistência de campos, ordem e conteúdo.
 3. **Catálogo/biblioteca:** buscar deck e abrir detalhe; se publicação entrar,
    publicar e localizar em contexto permitido, retirar publicação e confirmar
    que deixa de ser descoberto; outra conta não vê deck privado.
-4. **Estudo:** iniciar sessão, revelar resposta, reproduzir áudio via rota
-   interceptada, avaliar cartões, terminar e verificar resumo.
+4. **Estudo:** iniciar sessão, revelar respostas, avaliar cartões, terminar e
+   verificar o resumo.
 5. **Recuperação:** interromper/recarregar sessão e conferir a regra escolhida;
    simular erro de rede e repetir submissão sem resposta/XP duplicados.
 6. **Progresso:** conferir score no resumo, painel após navegação/reload,

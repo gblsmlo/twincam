@@ -1,21 +1,15 @@
 import { FlashcardsPage, flashcardsSearchSchema } from '@features/flashcards'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/(authenticated)/flashcards')({
+  beforeLoad: ({ search }) => {
+    if (!search.collectionId) throw redirect({ to: '/collections' })
+  },
   validateSearch: flashcardsSearchSchema,
   component: FlashcardsRoute,
 })
 
 function FlashcardsRoute() {
   const { collectionId } = Route.useSearch()
-  const navigate = Route.useNavigate()
-
-  return (
-    <FlashcardsPage
-      collectionId={collectionId}
-      onCollectionChange={(nextCollectionId) =>
-        navigate({ search: nextCollectionId ? { collectionId: nextCollectionId } : {} })
-      }
-    />
-  )
+  return <FlashcardsPage collectionId={collectionId ?? ''} />
 }

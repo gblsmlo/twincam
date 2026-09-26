@@ -6,5 +6,7 @@ export const Route = createFileRoute('/(authenticated)/notifications')({
 })
 
 function NotificationsRoute() {
-  return <NotificationsPage />
+  const { currentOrganization } = Route.useRouteContext()
+  if (!currentOrganization) return null
+  return <NotificationsPage organizationId={currentOrganization.id} />
 }

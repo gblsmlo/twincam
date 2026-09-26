@@ -12,9 +12,14 @@ export const createDrizzleCollectionsRepository = (
     )
 
   return {
+    archiveCollection: (collectionId) =>
+      inWorkspace((operations) => operations.archiveCollection(collectionId)),
+    archiveFlashcard: (input) => inWorkspace((operations) => operations.archiveFlashcard(input)),
     createCollection: (input) => inWorkspace((operations) => operations.createCollection(input)),
     createFlashcard: (input) => inWorkspace((operations) => operations.createFlashcard(input)),
-    listCollections: (filter) => inWorkspace((operations) => operations.listCollections(filter)),
+    listCollections: (input) => inWorkspace((operations) => operations.listCollections(input)),
     listFlashcards: (input) => inWorkspace((operations) => operations.listFlashcards(input)),
+    updateCollection: (input) => inWorkspace((operations) => operations.updateCollection(input)),
+    updateFlashcard: (input) => inWorkspace((operations) => operations.updateFlashcard(input)),
   }
 }

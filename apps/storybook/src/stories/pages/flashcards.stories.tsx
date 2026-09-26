@@ -1,6 +1,6 @@
 import { FlashcardsPage } from '@features/flashcards'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, within } from 'storybook/test'
+import { expect, within } from 'storybook/test'
 
 import {
   collectionStoryFixture,
@@ -10,7 +10,6 @@ import {
 const meta = {
   args: {
     collectionId: collectionStoryFixture.id,
-    onCollectionChange: fn(),
   },
   component: FlashcardsPage,
   decorators: [withCollectionsStorySurface],
@@ -26,9 +25,14 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(await canvas.findByRole('heading', { name: 'Seus flashcards' })).toBeTruthy()
+    await expect(await canvas.findByRole('heading', { name: 'Harry Potter' })).toBeTruthy()
     await expect(await canvas.findByRole('heading', { name: 'Cartões da coleção' })).toBeTruthy()
-    await expect(await canvas.findByText('bom dia')).toBeTruthy()
-    await expect(canvas.getByRole('button', { name: 'Adicionar cartão' })).toBeTruthy()
+    await expect(
+      await canvas.findByText('Quem é o diretor de Hogwarts durante a maior parte da série?'),
+    ).toBeTruthy()
+    await expect(canvas.getByRole('link', { name: 'Adicionar cartão' })).toHaveAttribute(
+      'href',
+      `/flashcards/create?collectionId=${collectionStoryFixture.id}`,
+    )
   },
 }

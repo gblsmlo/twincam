@@ -5,12 +5,15 @@ import { listCollections } from './http/list-collections'
 import { listFlashcards } from './http/list-flashcards'
 
 export const collectionsQueryKey = ['collections'] as const
+/** Every list page; its stats move with each answer and each card written. */
+export const collectionListsQueryKey = [...collectionsQueryKey, 'list'] as const
+
 export const collectionsQueryOptions = (q?: string) =>
   infiniteQueryOptions({
     getNextPageParam: (lastPage: CollectionListResponse) => lastPage.nextCursor ?? undefined,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => listCollections({ cursor: pageParam, q }),
-    queryKey: [...collectionsQueryKey, 'list', q ?? ''] as const,
+    queryKey: [...collectionListsQueryKey, q ?? ''] as const,
   })
 
 export const flashcardsQueryOptions = (collectionId: string) =>

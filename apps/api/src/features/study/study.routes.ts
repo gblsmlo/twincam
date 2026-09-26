@@ -4,9 +4,11 @@ import {
   abandonStudySession,
   answerStudyCard,
   answerStudyCardRequestSchema,
+  getStudyProgress,
   getStudySession,
   startStudySession,
   startStudySessionRequestSchema,
+  studyProgressResponseSchema,
   studySessionParamsSchema,
   studySessionResponseSchema,
 } from '@twincam/core/study'
@@ -38,6 +40,22 @@ export const createStudyRoutes = ({
       }
     })
     .onError(mapValidationError)
+    .get(
+      '/progress',
+      async ({ actorUserId, repository, set }) => {
+        const result = await getStudyProgress({ userId: actorUserId }, repository)
+        if (isErr(result)) {
+          const { body, status } = toHttpErrorResponse(result.error)
+          set.status = status
+          return body
+        }
+        return { progress: result.value }
+      },
+      {
+        detail: { tags: ['Study'] },
+        response: { 200: studyProgressResponseSchema, ...errorStatuses },
+      },
+    )
     .post(
       '/',
       async ({ actorUserId, body, repository, set }) => {

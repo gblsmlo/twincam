@@ -64,6 +64,27 @@
       "when": 1790173167506,
       "tag": "0008_study_sessions_and_answers",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1790175695715,
+      "tag": "0009_study_progress_achievements",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1790181669485,
+      "tag": "0010_slow_gunslinger",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1790267501288,
+      "tag": "0011_rich_bastion",
+      "breakpoints": true
     }
   ]
 }

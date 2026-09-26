@@ -9,47 +9,38 @@ import {
   CardHeader,
   CardTitle,
 } from '@twincam/ui/components/card'
-import { AppPageHeader } from '../../../components/app-page-header'
+import { AppPageLayout } from '../../../layouts/app-page-layout'
 import { CreateFlashcardForm } from '../components/forms/create-flashcard-form'
 
 export function CreateFlashcardPage({
   collectionId,
-  onCollectionChange,
 }: Readonly<{
-  collectionId?: string
-  onCollectionChange: (collectionId?: string) => void
+  collectionId: string
 }>) {
   const collectionsQuery = useInfiniteQuery(collectionsQueryOptions())
   const collections = collectionsQuery.data?.pages.flatMap((page) => page.items) ?? []
-  const selectedCollectionId = collectionId ?? collections[0]?.id
-  const collection = collections.find((item) => item.id === selectedCollectionId)
+  const collection = collections.find((item) => item.id === collectionId)
 
   return (
-    <main className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 overflow-y-auto p-4 sm:p-6 lg:p-8'>
-      <AppPageHeader
-        actions={
-          <Button
-            render={
-              <Link
-                to='/flashcards'
-                search={selectedCollectionId ? { collectionId: selectedCollectionId } : {}}
-              />
-            }
-            variant='outline'
-          >
-            Voltar aos cartões
-          </Button>
-        }
-        description='Adicione um cartão à coleção selecionada.'
-        title='Criar flashcard'
-      />
-
+    <AppPageLayout
+      width='narrow'
+      actions={
+        <Button render={<Link to='/flashcards' search={{ collectionId }} />} variant='outline'>
+          Voltar aos cartões
+        </Button>
+      }
+      description='Adicione um cartão à coleção selecionada.'
+      title='Criar flashcard'
+    >
       {collectionsQuery.isPending ? (
         <p role='status'>Carregando coleções…</p>
-      ) : collectionsQuery.isError ? (
-        <p className='text-destructive' role='alert'>
-          Não foi possível carregar as coleções.
-        </p>
+      ) : collectionsQuery.isError && !collectionsQuery.data ? (
+        <div className='space-y-2' role='alert'>
+          <p className='text-destructive'>Não foi possível carregar as coleções.</p>
+          <Button onClick={() => void collectionsQuery.refetch()} variant='outline'>
+            Tentar novamente
+          </Button>
+        </div>
       ) : collections.length === 0 ? (
         <Card className='border-dashed'>
           <CardContent className='flex min-h-48 flex-col items-center justify-center gap-2 text-center'>
@@ -59,21 +50,20 @@ export function CreateFlashcardPage({
         </Card>
       ) : (
         <>
-          <label className='max-w-md space-y-2 text-sm font-medium'>
-            Coleção
-            <select
-              className='flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm'
-              onChange={(event) => onCollectionChange(event.target.value)}
-              value={selectedCollectionId ?? ''}
-            >
-              {collections.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
+          {collectionsQuery.isError && (
+            <div className='flex flex-wrap items-center gap-2'>
+              <p className='text-destructive text-sm' role='alert'>
+                Não foi possível atualizar as coleções. Exibindo os dados disponíveis.
+              </p>
+              <Button
+                disabled={collectionsQuery.isFetching}
+                onClick={() => void collectionsQuery.refetch()}
+                variant='outline'
+              >
+                {collectionsQuery.isFetching ? 'Atualizando…' : 'Tentar novamente'}
+              </Button>
+            </div>
+          )}
           {collectionId && !collection && !collectionsQuery.isFetching ? (
             <p className='text-destructive' role='alert'>
               A coleção selecionada não foi encontrada.
@@ -83,7 +73,7 @@ export function CreateFlashcardPage({
               <CardHeader>
                 <CardTitle>Adicionar cartão a {collection.name}</CardTitle>
                 <CardDescription>
-                  Informe o texto em português e a tradução em inglês.
+                  Escreva uma pergunta ou tema na frente e a resposta no verso.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -93,6 +83,6 @@ export function CreateFlashcardPage({
           ) : null}
         </>
       )}
-    </main>
+    </AppPageLayout>
   )
 }

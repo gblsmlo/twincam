@@ -8,6 +8,7 @@ export {
   type AppNavGroup,
   type AppNavItem,
 } from './app-nav'
+export { AppPageLayout } from './app-page-layout'
 export { AppSidebar } from './app-sidebar'
 export { NavMain } from './nav-main'
 export { NavUser } from './nav-user'

@@ -18,8 +18,8 @@ export const createFlashcard = async (
 ): Promise<Result<Flashcard, DomainError<'not_found'>>> =>
   repository.createFlashcard({
     collectionId: command.collectionId,
-    english: command.english.trim(),
-    example: command.example?.trim() || undefined,
+    back: command.back.trim(),
+    notes: command.notes?.trim() || undefined,
     flashcardId: generateId(),
-    portuguese: command.portuguese.trim(),
+    front: command.front.trim(),
   })

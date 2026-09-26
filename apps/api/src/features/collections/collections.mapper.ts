@@ -1,4 +1,9 @@
-import type { Collection, Flashcard } from '@twincam/core/collections'
+import type {
+  Collection,
+  CollectionStats,
+  CollectionSummary,
+  Flashcard,
+} from '@twincam/core/collections'
 import { collections, flashcards } from '@twincam/infra-database/schema'
 
 export const collectionSelect = {
@@ -21,20 +26,39 @@ export const mapCollection = (row: CollectionRow): Collection => ({
   updatedAt: row.updatedAt.toISOString(),
 })
 
+export type CollectionStatsRow = {
+  answers: number
+  correctAnswers: number
+  flashcardCount: number
+  lastStudiedAt: Date | null
+}
+
+// Rounded like the dashboard's accuracy, so both surfaces agree on a percentage.
+const mapCollectionStats = (row: CollectionStatsRow): CollectionStats => ({
+  accuracy: row.answers > 0 ? Math.round((row.correctAnswers / row.answers) * 100) : null,
+  flashcardCount: row.flashcardCount,
+  lastStudiedAt: row.lastStudiedAt?.toISOString() ?? null,
+})
+
+export const mapCollectionSummary = (
+  row: CollectionRow,
+  stats: CollectionStatsRow,
+): CollectionSummary => ({ ...mapCollection(row), stats: mapCollectionStats(stats) })
+
 export const flashcardSelect = {
   createdAt: flashcards.createdAt,
-  english: flashcards.english,
-  example: flashcards.example,
+  back: flashcards.back,
+  notes: flashcards.notes,
   id: flashcards.id,
-  portuguese: flashcards.portuguese,
+  front: flashcards.front,
 } as const
 
 export type FlashcardRow = Pick<typeof flashcards.$inferSelect, keyof typeof flashcardSelect>
 
 export const mapFlashcard = (row: FlashcardRow): Flashcard => ({
   createdAt: row.createdAt.toISOString(),
-  english: row.english,
-  example: row.example,
+  back: row.back,
+  notes: row.notes,
   id: row.id,
-  portuguese: row.portuguese,
+  front: row.front,
 })

@@ -1,7 +1,7 @@
 import {
   collectionDescriptionRule,
   collectionNameRule,
-  flashcardExampleRule,
+  flashcardNotesRule,
   flashcardTextRule,
 } from '@twincam/core/collections'
 import { createInsertSchema } from 'drizzle-zod'
@@ -15,7 +15,7 @@ export const collectionInsertSchema = createInsertSchema(collections, {
 })
 
 export const flashcardInsertSchema = createInsertSchema(flashcards, {
-  portuguese: (schema) => schema.trim().min(flashcardTextRule.min),
-  english: (schema) => schema.trim().min(flashcardTextRule.min),
-  example: (schema) => schema.max(flashcardExampleRule.max),
+  front: (schema) => schema.trim().min(flashcardTextRule.min),
+  back: (schema) => schema.trim().min(flashcardTextRule.min),
+  notes: (schema) => schema.max(flashcardNotesRule.max),
 })

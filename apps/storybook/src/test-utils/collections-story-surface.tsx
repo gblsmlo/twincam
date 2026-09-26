@@ -8,25 +8,30 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
-import type { Collection, Flashcard } from '@twincam/core/collections'
+import type { Collection, CollectionSummary, Flashcard } from '@twincam/core/collections'
 import type { ComponentType } from 'react'
 
 export const collectionStoryFixture: Collection = {
   createdAt: '2026-09-22T12:00:00.000Z',
   color: 'gray',
-  description: 'Frases para conversas do dia a dia.',
+  description: 'Personagens, feitiços e histórias do mundo bruxo.',
   id: 'collection-story',
-  name: 'Inglês essencial',
+  name: 'Harry Potter',
   updatedAt: '2026-09-22T12:00:00.000Z',
+}
+
+export const collectionSummaryStoryFixture: CollectionSummary = {
+  ...collectionStoryFixture,
+  stats: { accuracy: 86, flashcardCount: 24, lastStudiedAt: '2026-09-23T18:00:00.000Z' },
 }
 
 export const flashcardStoryFixtures: readonly Flashcard[] = [
   {
     createdAt: '2026-09-22T12:00:00.000Z',
-    english: 'good morning',
-    example: 'Good morning, how are you?',
+    back: 'Alvo Dumbledore.',
+    notes: 'Personagens',
     id: 'flashcard-story-1',
-    portuguese: 'bom dia',
+    front: 'Quem é o diretor de Hogwarts durante a maior parte da série?',
   },
 ]
 
@@ -34,7 +39,7 @@ export const flashcardStoryFixtures: readonly Flashcard[] = [
 export function withCollectionsStorySurface(Story: ComponentType) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
   queryClient.setQueryData(collectionsQueryOptions().queryKey, {
-    pages: [{ items: [collectionStoryFixture], nextCursor: null }],
+    pages: [{ items: [collectionSummaryStoryFixture], nextCursor: null }],
     pageParams: [undefined],
   })
   queryClient.setQueryData(flashcardsQueryOptions(collectionStoryFixture.id).queryKey, {

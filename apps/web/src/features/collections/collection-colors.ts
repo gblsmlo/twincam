@@ -1,6 +1,6 @@
 import type { Collection } from '@twincam/core/collections'
 
-export const deckColors: Record<
+export const collectionColorOptions: Record<
   Collection['color'],
   { background: string; border: string; name: string }
 > = {

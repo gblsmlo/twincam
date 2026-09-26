@@ -2,7 +2,10 @@ import { CollectionsPage } from '@features/collections'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
 
-import { withCollectionsStorySurface } from '../../test-utils/collections-story-surface'
+import {
+  collectionStoryFixture,
+  withCollectionsStorySurface,
+} from '../../test-utils/collections-story-surface'
 
 const meta = {
   component: CollectionsPage,
@@ -20,7 +23,9 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(await canvas.findByRole('heading', { name: 'Coleções' })).toBeTruthy()
-    await expect(await canvas.findByText('Inglês essencial')).toBeTruthy()
-    await expect(canvas.getByRole('link', { name: 'Estudar coleção' })).toBeTruthy()
+    await expect(await canvas.findByText('Harry Potter')).toBeTruthy()
+    await expect(
+      canvas.getByRole('link', { name: `Abrir coleção ${collectionStoryFixture.name}` }),
+    ).toHaveAttribute('href', `/flashcards?collectionId=${collectionStoryFixture.id}`)
   },
 }

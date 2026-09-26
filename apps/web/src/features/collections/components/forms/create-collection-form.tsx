@@ -1,6 +1,7 @@
 import type { CreateCollectionRequest } from '@twincam/core/collections'
 import { Button } from '@twincam/ui/components/button'
 import { Input } from '@twincam/ui/components/input'
+import { Label } from '@twincam/ui/components/label'
 import { Textarea } from '@twincam/ui/components/textarea'
 import type { UseFormReturn } from 'react-hook-form'
 
@@ -18,26 +19,34 @@ export function CreateCollectionFormFields({
   return (
     <form className='flex flex-col gap-3 sm:flex-row sm:items-start' onSubmit={onSubmit}>
       <div className='flex-1 space-y-2'>
+        <Label htmlFor='collection-name'>Nome da coleção</Label>
         <Input
-          aria-label='Nome da coleção'
-          placeholder='Ex.: Inglês para entrevistas'
+          aria-describedby={form.formState.errors.name ? 'collection-name-error' : undefined}
+          aria-invalid={Boolean(form.formState.errors.name)}
+          id='collection-name'
+          placeholder='Ex.: Harry Potter'
           {...form.register('name')}
         />
         {form.formState.errors.name && (
-          <p className='text-destructive text-sm' role='alert'>
+          <p className='text-destructive text-sm' id='collection-name-error' role='alert'>
             {form.formState.errors.name.message}
           </p>
         )}
       </div>
       <div className='flex-1 space-y-2'>
+        <Label htmlFor='collection-description'>Descrição</Label>
         <Textarea
-          aria-label='Descrição da coleção'
+          aria-describedby={
+            form.formState.errors.description ? 'collection-description-error' : undefined
+          }
+          aria-invalid={Boolean(form.formState.errors.description)}
+          id='collection-description'
           placeholder='Descrição (opcional)'
           rows={1}
           {...form.register('description')}
         />
         {form.formState.errors.description && (
-          <p className='text-destructive text-sm' role='alert'>
+          <p className='text-destructive text-sm' id='collection-description-error' role='alert'>
             {form.formState.errors.description.message}
           </p>
         )}

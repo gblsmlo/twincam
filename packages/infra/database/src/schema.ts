@@ -2,7 +2,7 @@ import {
   collectionColors,
   collectionDescriptionRule,
   collectionNameRule,
-  flashcardExampleRule,
+  flashcardNotesRule,
   flashcardTextRule,
 } from '@twincam/core/collections'
 import { projectNameRule, projectStatuses } from '@twincam/core/projects/field-rules'
@@ -10,10 +10,10 @@ import { relations, sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  customType,
   foreignKey,
   index,
   integer,
-  jsonb,
   pgPolicy,
   pgTable,
   text,
@@ -21,6 +21,19 @@ import {
   uniqueIndex,
   varchar,
 } from 'drizzle-orm/pg-core'
+
+/**
+ * `jsonb` for the Bun SQL driver. Bun serializes a `jsonb` parameter itself,
+ * and Drizzle's `jsonb()` stringifies it first, so the column would store a
+ * JSON string instead of the value. Rows written that way still read back as
+ * the value, because a string from the driver is parsed.
+ */
+const jsonb = <TData>(name: string) =>
+  customType<{ data: TData; driverData: TData | string }>({
+    dataType: () => 'jsonb',
+    fromDriver: (value) => (typeof value === 'string' ? (JSON.parse(value) as TData) : value),
+    toDriver: (value) => value,
+  })(name)
 
 export const users = pgTable('users', {
   id: text('id').primaryKey(),
@@ -170,7 +183,7 @@ export const notificationOutbox = pgTable(
     eventType: text('event_type').notNull(),
     status: text('status').notNull().default('pending'),
     recipientEmail: text('recipient_email').notNull(),
-    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    payload: jsonb<Record<string, unknown>>('payload').notNull(),
     attempts: integer('attempts').notNull().default(0),
     lastError: text('last_error'),
     availableAt: timestamp('available_at', { withTimezone: true }).notNull().defaultNow(),
@@ -249,6 +262,7 @@ export const collections = pgTable(
     }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
   },
   (table) => [
     check(
@@ -287,10 +301,11 @@ export const flashcards = pgTable(
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
     collectionId: text('collection_id').notNull(),
-    portuguese: varchar('portuguese', { length: flashcardTextRule.max }).notNull(),
-    english: varchar('english', { length: flashcardTextRule.max }).notNull(),
-    example: varchar('example', { length: flashcardExampleRule.max }),
+    front: varchar('front', { length: flashcardTextRule.max }).notNull(),
+    back: varchar('back', { length: flashcardTextRule.max }).notNull(),
+    notes: varchar('notes', { length: flashcardNotesRule.max }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
   },
   (table) => [
     uniqueIndex('flashcards_organization_collection_id_unique').on(
@@ -299,16 +314,16 @@ export const flashcards = pgTable(
       table.id,
     ),
     check(
-      'flashcards_portuguese_nonblank_check',
-      sql`${table.portuguese} = btrim(${table.portuguese}) and char_length(${table.portuguese}) > 0`,
+      'flashcards_front_nonblank_check',
+      sql`${table.front} = btrim(${table.front}) and char_length(${table.front}) > 0`,
     ),
     check(
-      'flashcards_english_nonblank_check',
-      sql`${table.english} = btrim(${table.english}) and char_length(${table.english}) > 0`,
+      'flashcards_back_nonblank_check',
+      sql`${table.back} = btrim(${table.back}) and char_length(${table.back}) > 0`,
     ),
     check(
-      'flashcards_example_nonblank_check',
-      sql`${table.example} is null or (${table.example} = btrim(${table.example}) and char_length(${table.example}) > 0)`,
+      'flashcards_notes_nonblank_check',
+      sql`${table.notes} is null or (${table.notes} = btrim(${table.notes}) and char_length(${table.notes}) > 0)`,
     ),
     foreignKey({
       columns: [table.organizationId, table.collectionId],
@@ -342,13 +357,15 @@ export const studySessions = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    cardIds: jsonb('card_ids').$type<string[]>().notNull(),
+    cardIds: jsonb<string[]>('card_ids').notNull(),
     status: text('status').notNull().default('active'),
+    xpEarned: integer('xp_earned').notNull().default(0),
     startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
     completedAt: timestamp('completed_at', { withTimezone: true }),
   },
   (table) => [
     check('study_sessions_status_check', sql.raw(`status in ('active', 'completed', 'abandoned')`)),
+    check('study_sessions_xp_earned_nonnegative_check', sql`${table.xpEarned} >= 0`),
     check('study_sessions_card_ids_nonempty_check', sql`jsonb_array_length(${table.cardIds}) > 0`),
     uniqueIndex('study_sessions_organization_id_id_collection_unique').on(
       table.organizationId,
@@ -414,6 +431,40 @@ export const studyAnswers = pgTable(
   ],
 )
 
+export const studyAchievements = pgTable(
+  'study_achievements',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    key: text('key').notNull(),
+    unlockedAt: timestamp('unlocked_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      'study_achievements_key_check',
+      sql.raw(`key in ('first_session', 'streak_5', 'accuracy_90')`),
+    ),
+    uniqueIndex('study_achievements_organization_user_key_unique').on(
+      table.organizationId,
+      table.userId,
+      table.key,
+    ),
+    index('study_achievements_organization_user_idx').on(table.organizationId, table.userId),
+    pgPolicy('study_achievements_workspace_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: 'public',
+      using: sql`organization_id = current_setting('app.workspace_id', true)`,
+      withCheck: sql`organization_id = current_setting('app.workspace_id', true)`,
+    }),
+  ],
+)
+
 export const collectionsRelations = relations(collections, ({ many }) => ({
   flashcards: many(flashcards),
 }))
@@ -457,5 +508,6 @@ export const databaseSchema = {
   notificationOutbox,
   projects,
   studyAnswers,
+  studyAchievements,
   studySessions,
 }
