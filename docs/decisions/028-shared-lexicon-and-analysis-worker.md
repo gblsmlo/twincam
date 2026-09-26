@@ -46,6 +46,8 @@ three storage designs at 200 000 cards.
   second with no duplicate, three orders of magnitude above the model.
 - A card edited during its analysis discards the older result: the worker
   stores only when the hash still matches.
+- A failed analysis runs again only for new content or an explicit retry,
+  never on an edit that keeps the faces: each run costs up to four model calls.
 - Changing the model does not regenerate the lexicon; `lexicon_entries.model`
   records who wrote each entry, so a regeneration can be targeted.
 - Nothing is analyzed while `OPENROUTER_API_KEY` is unset: the worker refuses

@@ -56,12 +56,15 @@ export const createAnalysisQueueOperations = (executor: OwnerExecutor) => ({
     await executor.delete(analysisJobs).where(eq(analysisJobs.id, jobId))
   },
 
-  /** Whether the card already has a newer job waiting, enqueued by an edit. */
-  hasPendingJob: async (flashcardId: string) => {
+  /**
+   * Whether the card has another job, waiting or already running: one an edit
+   * enqueued after the job being finished, which is deleted by then.
+   */
+  hasOtherJob: async (flashcardId: string) => {
     const [row] = await executor
       .select({ id: analysisJobs.id })
       .from(analysisJobs)
-      .where(and(eq(analysisJobs.flashcardId, flashcardId), eq(analysisJobs.status, 'pending')))
+      .where(eq(analysisJobs.flashcardId, flashcardId))
       .limit(1)
     return row !== undefined
   },

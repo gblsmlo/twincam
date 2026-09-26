@@ -57,7 +57,7 @@ export const createDrizzleAnalysisQueue = () => {
       db.transaction(async (tx) => {
         const queue = createAnalysisQueueOperations(tx)
         await queue.finishJob(job.id)
-        if (await queue.hasPendingJob(job.flashcardId)) return
+        if (await queue.hasOtherJob(job.flashcardId)) return
         await applyWorkspaceContext(tx, job.organizationId)
         await createAnalysisOperations(tx, job.organizationId).markFailed(job.flashcardId)
       }),

@@ -60,15 +60,16 @@ export const createAnalysisOperations = (tx: WorkspaceTx, organizationId: string
 
   /**
    * Marks the cards pending and writes their jobs, in the caller's
-   * transaction. Only a card whose analysis is ready for its current content is
-   * left alone: a pending one may have lost its job (the job skips while the
-   * collection has no language), and a duplicate job is absorbed by the
-   * pending-job index.
+   * transaction. New content always queues. A pending card queues again too:
+   * it may have lost its job, which skips while the collection has no
+   * language, and a duplicate is absorbed by the pending-job index. A failed
+   * card costs model calls, so only an explicit retry (`retryFailed`) runs it
+   * again for the same content.
    */
-  const enqueue = async (cards: QueueableCard[]) => {
+  const enqueue = async (cards: QueueableCard[], { retryFailed = false } = {}) => {
     if (cards.length === 0) return []
 
-    const needsWork = sql`${flashcardAnalyses.contentHash} <> excluded.content_hash or ${flashcardAnalyses.status} <> 'ready'`
+    const needsWork = sql`${flashcardAnalyses.contentHash} <> excluded.content_hash or ${flashcardAnalyses.status} ${retryFailed ? sql`<> 'ready'` : sql`= 'pending'`}`
 
     const queued = await tx
       .insert(flashcardAnalyses)
@@ -139,7 +140,7 @@ export const createAnalysisOperations = (tx: WorkspaceTx, organizationId: string
         )
       }
       // Only an analysis already ready for this content is left out of the queue.
-      const queued = await enqueue([card])
+      const queued = await enqueue([card], { retryFailed: true })
       return queued.length > 0
         ? ok(undefined)
         : err(conflictError(languageAnalysisErrorCodes.alreadyReady, 'A análise já está pronta.'))

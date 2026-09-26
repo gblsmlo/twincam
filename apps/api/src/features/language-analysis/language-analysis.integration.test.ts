@@ -16,11 +16,12 @@ import {
   users,
 } from '@twincam/infra-database/schema'
 import { WORKSPACE_RUNTIME_ROLE, withWorkspaceTransaction } from '@twincam/infra-database/workspace'
-import { eq, inArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 
 import { requirePostgres } from '../../test/postgres'
 import { createDrizzleCollectionsRepository } from '../collections/repository'
 import { createAnalysisOperations } from './analysis-persistence'
+import { MAX_ATTEMPTS } from './analysis-worker'
 import {
   createDrizzleAnalysisQueue,
   createDrizzleAnalysisRequestsRepository,
@@ -383,6 +384,79 @@ describe('analysis worker persistence', () => {
       front: 'walked',
     })
     await queue.giveUpJob(job)
+
+    expect(await analysisOf(organizationId, card.id)).toEqual({ status: 'pending' })
+    expect(await jobsFor(card.id)).toEqual([{ attempts: 0, status: 'pending' }])
+  })
+
+  test('giving up a job leaves a card pending while its newer job is already running', async () => {
+    const organizationId = await createOrganization()
+    const collection = await createCollection(organizationId)
+    const card = await createFlashcard(organizationId, collection.id, 'jump', 'pular')
+    const [job] = await db
+      .update(analysisJobs)
+      .set({ attempts: MAX_ATTEMPTS + 1, status: 'processing' })
+      .where(eq(analysisJobs.flashcardId, card.id))
+      .returning({
+        attempts: analysisJobs.attempts,
+        flashcardId: analysisJobs.flashcardId,
+        id: analysisJobs.id,
+        organizationId: analysisJobs.organizationId,
+      })
+    if (!job) throw new Error('Expected the job')
+    await createDrizzleCollectionsRepository(organizationId).updateFlashcard({
+      collectionId: collection.id,
+      flashcardId: card.id,
+      front: 'jumped',
+    })
+    await db
+      .update(analysisJobs)
+      .set({ status: 'processing' })
+      .where(and(eq(analysisJobs.flashcardId, card.id), eq(analysisJobs.status, 'pending')))
+
+    await queue.giveUpJob(job)
+
+    expect(await analysisOf(organizationId, card.id)).toEqual({ status: 'pending' })
+    expect(await jobsFor(card.id)).toEqual([{ attempts: 0, status: 'processing' }])
+  })
+
+  test('a failed card is queued again by new content or a retry, never by an edit that keeps it', async () => {
+    const organizationId = await createOrganization()
+    const collection = await createCollection(organizationId)
+    const card = await createFlashcard(organizationId, collection.id, 'swim', 'nadar')
+    const [job] = await db
+      .update(analysisJobs)
+      .set({ attempts: MAX_ATTEMPTS, status: 'processing' })
+      .where(eq(analysisJobs.flashcardId, card.id))
+      .returning({
+        attempts: analysisJobs.attempts,
+        flashcardId: analysisJobs.flashcardId,
+        id: analysisJobs.id,
+        organizationId: analysisJobs.organizationId,
+      })
+    if (!job) throw new Error('Expected the job')
+    await queue.giveUpJob(job)
+    const repository = createDrizzleCollectionsRepository(organizationId)
+
+    await repository.updateFlashcard({
+      collectionId: collection.id,
+      flashcardId: card.id,
+      notes: 'verbo',
+    })
+    await repository.updateCollection({
+      collectionId: collection.id,
+      language: 'en',
+      name: 'Verbos',
+    })
+
+    expect(await analysisOf(organizationId, card.id)).toEqual({ status: 'failed' })
+    expect(await jobsFor(card.id)).toEqual([])
+
+    await repository.updateFlashcard({
+      collectionId: collection.id,
+      flashcardId: card.id,
+      front: 'swam',
+    })
 
     expect(await analysisOf(organizationId, card.id)).toEqual({ status: 'pending' })
     expect(await jobsFor(card.id)).toEqual([{ attempts: 0, status: 'pending' }])
