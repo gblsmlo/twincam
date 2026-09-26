@@ -7,6 +7,7 @@
     "./contracts/*": "./src/contracts/*.ts",
     "./collections": "./src/collections/index.ts",
     "./errors": "./src/errors.ts",
+    "./language-analysis": "./src/language-analysis/index.ts",
     "./primitives": "./src/primitives.ts",
     "./projects": "./src/projects/index.ts",
     "./study": "./src/study/index.ts",

@@ -1,12 +1,15 @@
 import { z } from 'zod'
 
 import { flashcardNotesRule, flashcardTextRule } from '../collections'
+import { cardAnalysisSchema } from '../language-analysis'
 
 export const studySessionStatusSchema = z.enum(['active', 'completed', 'abandoned'])
 export const studyAnswerRatingSchema = z.enum(['correct', 'review'])
 export const studyAchievementKeySchema = z.enum(['first_session', 'streak_5', 'accuracy_90'])
 
 export const studyCardSchema = z.object({
+  /** The linguistic analysis; `null` when the collection has no language. */
+  analysis: cardAnalysisSchema.nullable(),
   answer: studyAnswerRatingSchema.nullable(),
   back: z.string().min(flashcardTextRule.min).max(flashcardTextRule.max),
   notes: z.string().max(flashcardNotesRule.max).nullable(),

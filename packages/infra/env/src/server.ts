@@ -39,6 +39,13 @@ export const serverEnvSchema = z.object({
   ),
   ELEVENLABS_VOICE_ID: z.string().min(1).default('JBFqnCBsd6RMkjVDRZzb'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  /** Absent until someone sets it: the analysis worker refuses to start without it. */
+  OPENROUTER_API_KEY: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().min(1).optional(),
+  ),
+  OPENROUTER_MODEL: z.string().min(1).default('deepseek/deepseek-v4-flash'),
+  ANALYSIS_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(2),
 })
 
 export const createServerEnv = (runtimeEnv: RuntimeEnv = readRuntimeEnv()) =>

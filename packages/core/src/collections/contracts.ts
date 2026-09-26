@@ -36,10 +36,11 @@ export type CollectionsRepository = {
   updateFlashcard(input: UpdateFlashcardInput): Promise<Result<Flashcard, DomainError<'not_found'>>>
 }
 
-export type CreateCollectionInput = Omit<CreateCollectionRequest, 'description'> & {
+export type CreateCollectionInput = Omit<CreateCollectionRequest, 'description' | 'language'> & {
   collectionId: string
   createdByUserId: string
   description: string | null
+  language: Collection['language']
 }
 
 export type CreateFlashcardInput = CreateFlashcardRequest & {

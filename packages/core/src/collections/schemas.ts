@@ -3,6 +3,7 @@ import { z } from 'zod'
 import {
   collectionColors,
   collectionDescriptionRule,
+  collectionLanguages,
   collectionNameRule,
   flashcardNotesRule,
   flashcardTextRule,
@@ -14,6 +15,7 @@ export const collectionSchema = z
     description: z.string().nullable(),
     id: z.string().min(1),
     color: z.enum(collectionColors),
+    language: z.enum(collectionLanguages).nullable(),
     name: z.string().min(collectionNameRule.min).max(collectionNameRule.max),
     updatedAt: z.string().datetime(),
   })
@@ -33,6 +35,7 @@ export const createCollectionRequestSchema = z
   .object({
     color: collectionSchema.shape.color.optional(),
     description: z.string().trim().max(collectionDescriptionRule.max).optional(),
+    language: collectionSchema.shape.language.optional(),
     name: z.string().trim().min(collectionNameRule.min).max(collectionNameRule.max),
   })
   .strict()
@@ -49,6 +52,7 @@ export const updateCollectionRequestSchema = z
   .object({
     color: collectionSchema.shape.color.optional(),
     description: z.string().trim().max(collectionDescriptionRule.max).optional(),
+    language: collectionSchema.shape.language.optional(),
     name: z.string().trim().min(collectionNameRule.min).max(collectionNameRule.max).optional(),
   })
   .strict()

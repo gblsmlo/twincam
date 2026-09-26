@@ -41,6 +41,9 @@ repositório.
   agrupadas por página, nunca uma por coleção. É a única leitura desta fatia
   sobre `study_sessions` e `study_answers`, somente leitura; a escrita delas
   continua em `features/study`.
+- Em coleção com idioma, criar ou editar um cartão, ou dar idioma à coleção,
+  enfileira a análise linguística na mesma transação (outbox; Decision 028).
+  A fila é da fatia `language-analysis`; aqui só se compõe a chamada.
 - Não há exceção de SQL completo neste módulo.
 
 ## Rotas

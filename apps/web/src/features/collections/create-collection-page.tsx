@@ -16,6 +16,7 @@ import { Textarea } from '@twincam/ui/components/textarea'
 import { type FormEvent, useState } from 'react'
 import { AppPageLayout } from '../../layouts/app-page-layout'
 import { collectionColorOptions } from './collection-colors'
+import { CollectionLanguageField } from './components/forms/collection-language-field'
 import { createCollection } from './http/create-collection'
 import { collectionsQueryKey } from './query-options'
 
@@ -31,6 +32,7 @@ export function CreateCollectionPage() {
   const [nameError, setNameError] = useState<string>()
   const [description, setDescription] = useState('')
   const [selectedColorId, setSelectedColorId] = useState('gray')
+  const [language, setLanguage] = useState<Collection['language']>(null)
   const selectedColor =
     collectionColorOptions[selectedColorId as keyof typeof collectionColorOptions]
   const [colorPickerOpen, setColorPickerOpen] = useState(false)
@@ -52,6 +54,7 @@ export function CreateCollectionPage() {
     createCollectionMutation.mutate({
       color: selectedColorId as Collection['color'],
       description,
+      language,
       name: name.trim(),
     })
   }
@@ -117,6 +120,7 @@ export function CreateCollectionPage() {
               </div>
             </CardHeader>
             <CardFooter className='flex-col items-stretch gap-4 border-t px-5 py-4 sm:px-6'>
+              <CollectionLanguageField language={language} onLanguageChange={setLanguage} />
               <div className='flex items-center justify-between gap-4'>
                 <div className='space-y-1'>
                   <Label htmlFor='collection-color'>Cor da coleção</Label>

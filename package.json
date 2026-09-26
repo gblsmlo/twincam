@@ -31,6 +31,7 @@
     "dev": "bun run --parallel --if-present --workspaces dev",
     "dev:api": "bun --filter @twincam/api dev",
     "dev:web": "bun --filter @twincam/web dev",
+    "dev:worker": "bun --filter @twincam/api dev:worker",
     "lint": "biome check --write .",
     "lint:ci": "biome ci --error-on-warnings .",
     "lint:format": "biome format --write .",

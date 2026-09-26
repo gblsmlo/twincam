@@ -19,6 +19,7 @@ export const createCollection = async (
     color: command.color,
     createdByUserId: command.actorUserId,
     description: command.description?.trim() || null,
+    language: command.language ?? null,
     name: command.name.trim(),
   })
 }

@@ -9,6 +9,7 @@ import { type FormEvent, useState } from 'react'
 import { collectionColorOptions } from '../../collection-colors'
 import { updateCollection } from '../../http/update-collection'
 import { collectionsQueryKey } from '../../query-options'
+import { CollectionLanguageField } from '../forms/collection-language-field'
 
 export function EditCollectionDialog({
   collection,
@@ -21,8 +22,9 @@ export function EditCollectionDialog({
   const [name, setName] = useState(collection.name)
   const [description, setDescription] = useState(collection.description ?? '')
   const [color, setColor] = useState<Collection['color']>(collection.color)
+  const [language, setLanguage] = useState<Collection['language']>(collection.language)
   const mutation = useMutation({
-    mutationFn: () => updateCollection(collection.id, { color, description, name }),
+    mutationFn: () => updateCollection(collection.id, { color, description, language, name }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: collectionsQueryKey })
       onOpenChange(false)
@@ -97,6 +99,7 @@ export function EditCollectionDialog({
             ))}
           </select>
         </div>
+        <CollectionLanguageField language={language} onLanguageChange={setLanguage} />
       </form>
     </Dialog>
   )

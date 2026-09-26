@@ -11,6 +11,7 @@ export const collectionSelect = {
   color: collections.color,
   description: collections.description,
   id: collections.id,
+  language: collections.language,
   name: collections.name,
   updatedAt: collections.updatedAt,
 } as const
@@ -22,6 +23,7 @@ export const mapCollection = (row: CollectionRow): Collection => ({
   color: row.color as Collection['color'],
   description: row.description,
   id: row.id,
+  language: row.language as Collection['language'],
   name: row.name,
   updatedAt: row.updatedAt.toISOString(),
 })

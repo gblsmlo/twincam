@@ -150,6 +150,7 @@ export const createCollectionsOperations = (
       color: input.color ?? 'gray',
       description: input.description?.trim() || null,
       id: input.collectionId,
+      language: input.language,
       name: input.name,
       organizationId,
     })

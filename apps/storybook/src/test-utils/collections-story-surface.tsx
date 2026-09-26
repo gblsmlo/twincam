@@ -16,6 +16,7 @@ export const collectionStoryFixture: Collection = {
   color: 'gray',
   description: 'Personagens, feitiços e histórias do mundo bruxo.',
   id: 'collection-story',
+  language: null,
   name: 'Harry Potter',
   updatedAt: '2026-09-22T12:00:00.000Z',
 }

@@ -85,6 +85,13 @@
       "when": 1790267501288,
       "tag": "0011_rich_bastion",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1790385680092,
+      "tag": "0012_language_analysis",
+      "breakpoints": true
     }
   ]
 }

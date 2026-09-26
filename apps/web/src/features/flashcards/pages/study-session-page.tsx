@@ -17,6 +17,9 @@ import { useEffect, useRef, useState } from 'react'
 import { AppPageHeader } from '../../../components/app-page-header'
 import { useStudyStatus } from '../../../libs/study-status'
 import { FlashcardItem } from '../components/flashcard-item'
+import { LanguageAnalysis } from '../components/language-analysis'
+import { useEnglishSpeech } from '../hooks/use-english-speech'
+import { retryAnalysisRequest } from '../http/retry-analysis'
 import {
   StudyRequestError,
   abandonStudySessionRequest,
@@ -32,6 +35,20 @@ export function StudySessionPage({ sessionId }: Readonly<{ sessionId: string }>)
   const sessionQuery = useQuery({
     queryFn: () => getStudySessionRequest(sessionId),
     queryKey: studySessionQueryKey(sessionId),
+    // The worker writes the analysis in the background; poll only while one is on its way.
+    refetchInterval: (query) =>
+      query.state.data?.status === 'active' &&
+      query.state.data.cards.some((card) => card.analysis?.status === 'pending')
+        ? 3_000
+        : false,
+  })
+  const retryAnalysisMutation = useMutation({
+    mutationFn: (flashcardId: string) =>
+      retryAnalysisRequest({
+        collectionId: sessionQuery.data?.collectionId ?? '',
+        flashcardId,
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: studySessionQueryKey(sessionId) }),
   })
   const answerMutation = useMutation({
     mutationFn: ({ flashcardId, rating }: { flashcardId: string; rating: StudyAnswerRating }) =>
@@ -105,6 +122,8 @@ export function StudySessionPage({ sessionId }: Readonly<{ sessionId: string }>)
       }}
       onCardChanged={answerMutation.reset}
       onRefresh={() => void sessionQuery.refetch()}
+      onRetryAnalysis={(flashcardId) => retryAnalysisMutation.mutate(flashcardId)}
+      retryingAnalysis={retryAnalysisMutation.isPending}
       sessionLoadError={
         sessionQuery.isError && sessionQuery.data
           ? 'Não foi possível atualizar a sessão. Exibindo as respostas disponíveis.'
@@ -130,6 +149,8 @@ function ActiveStudySession({
   abandonError,
   onCardChanged,
   onRefresh,
+  onRetryAnalysis,
+  retryingAnalysis,
   sessionLoadError,
   onRetrySession,
 }: Readonly<{
@@ -144,6 +165,8 @@ function ActiveStudySession({
   abandonError?: string
   onCardChanged: () => void
   onRefresh: () => void
+  onRetryAnalysis: (flashcardId: string) => void
+  retryingAnalysis: boolean
   sessionLoadError?: string
   onRetrySession: () => void
 }>) {
@@ -153,6 +176,7 @@ function ActiveStudySession({
   const previousCardIdRef = useRef<string | undefined>(undefined)
   const onCardChangedRef = useRef(onCardChanged)
   const { setIsReviewing } = useStudyStatus()
+  const speak = useEnglishSpeech()
   const collectionsQuery = useInfiniteQuery(collectionsQueryOptions())
   const collectionName = collectionsQuery.data?.pages
     .flatMap((page) => page.items)
@@ -272,7 +296,22 @@ function ActiveStudySession({
         face={revealed ? 'both' : 'front'}
         headingLevel={2}
         ref={questionRef}
-      />
+      >
+        {currentCard.analysis && (
+          <LanguageAnalysis
+            analysis={currentCard.analysis}
+            englishText={
+              currentCard.analysis.status === 'ready' && currentCard.analysis.englishSide
+                ? currentCard[currentCard.analysis.englishSide]
+                : null
+            }
+            key={currentCard.flashcardId}
+            onListen={(text) => void speak(text)}
+            onRetry={() => onRetryAnalysis(currentCard.flashcardId)}
+            retrying={retryingAnalysis}
+          />
+        )}
+      </FlashcardItem>
       {/* The card shows the answer, but a screen reader only hears it through this region. */}
       <p aria-live='polite' className='sr-only'>
         {revealed ? `Resposta: ${currentCard.back}` : ''}

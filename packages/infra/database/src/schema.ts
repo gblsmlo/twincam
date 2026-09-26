@@ -1,13 +1,16 @@
 import {
   collectionColors,
   collectionDescriptionRule,
+  collectionLanguages,
   collectionNameRule,
   flashcardNotesRule,
   flashcardTextRule,
 } from '@twincam/core/collections'
+import type { LexiconEntry, SentenceContext } from '@twincam/core/language-analysis'
 import { projectNameRule, projectStatuses } from '@twincam/core/projects/field-rules'
 import { relations, sql } from 'drizzle-orm'
 import {
+  bigint,
   boolean,
   check,
   customType,
@@ -257,6 +260,7 @@ export const collections = pgTable(
     name: varchar('name', { length: collectionNameRule.max }).notNull(),
     description: varchar('description', { length: collectionDescriptionRule.max }),
     color: text('color').notNull().default('gray'),
+    language: text('language'),
     createdByUserId: text('created_by_user_id').references(() => users.id, {
       onDelete: 'set null',
     }),
@@ -276,6 +280,12 @@ export const collections = pgTable(
     check(
       'collections_color_check',
       sql.raw(`color in (${collectionColors.map((color) => `'${color}'`).join(', ')})`),
+    ),
+    check(
+      'collections_language_check',
+      sql.raw(
+        `language is null or language in (${collectionLanguages.map((language) => `'${language}'`).join(', ')})`,
+      ),
     ),
     uniqueIndex('collections_organization_id_id_unique').on(table.organizationId, table.id),
     index('collections_organization_id_created_at_idx').on(
@@ -465,6 +475,113 @@ export const studyAchievements = pgTable(
   ],
 )
 
+/**
+ * The shared lexicon: what a word form is, independent of any card or
+ * organization. It is the one application table outside workspace isolation,
+ * because it holds only dictionary data — the form and its analysis, never a
+ * user's text (Decision 028). The workspace role reads it; only the worker,
+ * connected as the owner, writes it.
+ */
+export const lexiconEntries = pgTable(
+  'lexicon_entries',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    language: text('language').notNull(),
+    form: text('form').notNull(),
+    entry: jsonb<LexiconEntry>('entry').notNull(),
+    /** The analyzer model that wrote the entry, to find what a model change should regenerate. */
+    model: text('model').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('lexicon_entries_language_form_unique').on(table.language, table.form),
+    check(
+      'lexicon_entries_language_check',
+      sql.raw(`language in (${collectionLanguages.map((language) => `'${language}'`).join(', ')})`),
+    ),
+  ],
+)
+
+/**
+ * One card's analysis: its status and what only the card's sentence has. The
+ * words themselves are read from the lexicon through `forms`.
+ * `content_hash` is the card content the analysis belongs to; an edit changes
+ * it and the result of an older job no longer applies.
+ */
+export const flashcardAnalyses = pgTable(
+  'flashcard_analyses',
+  {
+    flashcardId: text('flashcard_id')
+      .primaryKey()
+      .references(() => flashcards.id, { onDelete: 'cascade' }),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    status: text('status').notNull().default('pending'),
+    contentHash: text('content_hash').notNull(),
+    englishSide: text('english_side'),
+    forms: text('forms').array().notNull().default(sql`'{}'::text[]`),
+    context: jsonb<SentenceContext>('context'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => [
+    check('flashcard_analyses_status_check', sql.raw(`status in ('pending', 'ready', 'failed')`)),
+    check(
+      'flashcard_analyses_english_side_check',
+      sql.raw(`english_side is null or english_side in ('front', 'back')`),
+    ),
+    pgPolicy('flashcard_analyses_workspace_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: 'public',
+      using: sql`organization_id = current_setting('app.workspace_id', true)`,
+      withCheck: sql`organization_id = current_setting('app.workspace_id', true)`,
+    }),
+  ],
+)
+
+/**
+ * The analysis queue, written in the same transaction as the card (outbox) so
+ * a card never exists without its job. The worker claims rows as the owner,
+ * across organizations: RLS is enabled and not forced, so the owner is not
+ * subject to it. The workspace role enqueues for its own organization only,
+ * and its grant stops at inserting (Decision 028).
+ */
+export const analysisJobs = pgTable(
+  'analysis_jobs',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    flashcardId: text('flashcard_id')
+      .notNull()
+      .references(() => flashcards.id, { onDelete: 'cascade' }),
+    status: text('status').notNull().default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    runAfter: timestamp('run_after', { withTimezone: true }).notNull().defaultNow(),
+    lockedAt: timestamp('locked_at', { withTimezone: true }),
+    lastError: text('last_error'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('analysis_jobs_status_check', sql.raw(`status in ('pending', 'processing')`)),
+    index('analysis_jobs_pending_idx').on(table.runAfter, table.id).where(sql`status = 'pending'`),
+    // One waiting job per card: editing a card twice before the worker runs
+    // enqueues once. A job already processing does not block the next one.
+    uniqueIndex('analysis_jobs_pending_flashcard_unique')
+      .on(table.flashcardId)
+      .where(sql`status = 'pending'`),
+    pgPolicy('analysis_jobs_workspace_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: 'public',
+      using: sql`organization_id = current_setting('app.workspace_id', true)`,
+      withCheck: sql`organization_id = current_setting('app.workspace_id', true)`,
+    }),
+  ],
+)
+
 export const collectionsRelations = relations(collections, ({ many }) => ({
   flashcards: many(flashcards),
 }))
@@ -503,8 +620,11 @@ export const authSchema = {
 
 export const databaseSchema = {
   ...authSchema,
+  analysisJobs,
   collections,
+  flashcardAnalyses,
   flashcards,
+  lexiconEntries,
   notificationOutbox,
   projects,
   studyAnswers,

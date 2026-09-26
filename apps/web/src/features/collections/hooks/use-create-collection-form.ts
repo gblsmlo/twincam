@@ -12,7 +12,7 @@ import { collectionsQueryKey } from '../query-options'
 export function useCreateCollectionForm() {
   const queryClient = useQueryClient()
   const form = useForm<CreateCollectionRequest>({
-    defaultValues: { description: '', name: '' },
+    defaultValues: { description: '', language: null, name: '' },
     resolver: zodResolver(createCollectionRequestSchema),
   })
   const mutation = useMutation({

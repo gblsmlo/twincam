@@ -20,6 +20,8 @@ import {
 } from '@twincam/infra-database/schema'
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 
+import { createAnalysisOperations } from '../language-analysis/analysis-persistence'
+
 const SESSION_CARD_LIMIT = 20
 
 type StudyOperations = Pick<
@@ -76,7 +78,7 @@ export const createStudyOperations = (tx: WorkspaceTx, organizationId: string): 
     if (!row) return null
 
     const cardIds = row.cardIds
-    const [cards, answers] = cardIds.length
+    const [cards, answers, analyses] = cardIds.length
       ? await Promise.all([
           tx
             .select({
@@ -102,8 +104,9 @@ export const createStudyOperations = (tx: WorkspaceTx, organizationId: string): 
                 eq(studyAnswers.sessionId, row.id),
               ),
             ),
+          createAnalysisOperations(tx, organizationId).loadCardAnalyses(cardIds),
         ])
-      : [[], []]
+      : [[], [], new Map()]
     const cardsById = new Map(cards.map((card) => [card.id, card]))
     const answersByCardId = new Map(answers.map((answer) => [answer.flashcardId, answer.rating]))
     const orderedCards = cardIds.flatMap((id) => {
@@ -112,6 +115,7 @@ export const createStudyOperations = (tx: WorkspaceTx, organizationId: string): 
         ? [
             {
               answer: (answersByCardId.get(id) as StudyAnswerRating | undefined) ?? null,
+              analysis: analyses.get(id) ?? null,
               back: card.back,
               notes: card.notes,
               flashcardId: id,

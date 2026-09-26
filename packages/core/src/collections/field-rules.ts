@@ -38,3 +38,10 @@ export const flashcardTextRule = {
 export const flashcardNotesRule = {
   max: 2000,
 } as const
+
+/**
+ * The language a collection teaches. A collection with a language gets the
+ * linguistic analysis of its cards; one without stays a neutral subject
+ * (Decision 027).
+ */
+export const collectionLanguages = ['en'] as const

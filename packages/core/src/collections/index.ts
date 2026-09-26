@@ -8,6 +8,7 @@ export type {
 export {
   collectionColors,
   collectionDescriptionRule,
+  collectionLanguages,
   collectionNameRule,
   flashcardNotesRule,
   flashcardTextRule,

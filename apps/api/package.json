@@ -8,6 +8,8 @@
   "scripts": {
     "build": "bun build src/server.ts --outdir dist --target bun",
     "dev": "bun --env-file ../../.env --watch src/server.ts",
+    "dev:worker": "bun --env-file ../../.env --watch src/worker.ts",
+    "worker": "bun src/worker.ts",
     "test": "bun test --env-file ../../.env",
     "test:integration": "bun test --env-file ../../.env integration",
     "typecheck": "tsc -p tsconfig.json"

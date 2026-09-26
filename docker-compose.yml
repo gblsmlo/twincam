@@ -56,6 +56,27 @@ services:
       - observability_package_node_modules:/app/packages/observability/node_modules
       - api_node_modules:/app/node_modules
 
+  # The analysis worker: same image as the API, another entrypoint. It exits
+  # at once while OPENROUTER_API_KEY is unset.
+  worker:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.api
+    command: bun run dev:worker
+    env_file:
+      - path: .env
+        required: false
+    environment: *app-environment
+    volumes:
+      - .:/app
+      - api_package_node_modules:/app/apps/api/node_modules
+      - auth_package_node_modules:/app/packages/auth/node_modules
+      - core_package_node_modules:/app/packages/core/node_modules
+      - infra_database_package_node_modules:/app/packages/infra/database/node_modules
+      - infra_env_package_node_modules:/app/packages/infra/env/node_modules
+      - observability_package_node_modules:/app/packages/observability/node_modules
+      - api_node_modules:/app/node_modules
+
   postgres:
     image: postgres:17
     environment:

@@ -5,6 +5,7 @@ import { Elysia } from 'elysia'
 import { createAuthHandlerRoutes, createAuthRoutes } from './features/auth'
 import { createCollectionsRoutes } from './features/collections/collections.routes'
 import { createHealthResponse } from './features/health'
+import { createAnalysisRoutes } from './features/language-analysis/analysis.routes'
 import { createProjectRoutes } from './features/projects'
 import { createSpeechRoutes } from './features/speech/speech.routes'
 import { createStudyRoutes } from './features/study/study.routes'
@@ -27,6 +28,7 @@ export const createApp = () =>
     .use(createUserRoutes())
     .use(createProjectRoutes())
     .use(createCollectionsRoutes())
+    .use(createAnalysisRoutes())
     .use(createSpeechRoutes())
     .use(createStudyRoutes())
 

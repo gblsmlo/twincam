@@ -3,9 +3,10 @@ import { Button } from '@twincam/ui/components/button'
 import { Input } from '@twincam/ui/components/input'
 import { Label } from '@twincam/ui/components/label'
 import { Textarea } from '@twincam/ui/components/textarea'
-import type { UseFormReturn } from 'react-hook-form'
+import { Controller, type UseFormReturn } from 'react-hook-form'
 
 import { useCreateCollectionForm } from '../../hooks/use-create-collection-form'
+import { CollectionLanguageField } from './collection-language-field'
 
 export function CreateCollectionFormFields({
   form,
@@ -17,7 +18,10 @@ export function CreateCollectionFormFields({
   pending: boolean
 }>) {
   return (
-    <form className='flex flex-col gap-3 sm:flex-row sm:items-start' onSubmit={onSubmit}>
+    <form
+      className='flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start'
+      onSubmit={onSubmit}
+    >
       <div className='flex-1 space-y-2'>
         <Label htmlFor='collection-name'>Nome da coleção</Label>
         <Input
@@ -54,6 +58,18 @@ export function CreateCollectionFormFields({
       <Button disabled={pending} type='submit'>
         {pending ? 'Criando…' : 'Criar coleção'}
       </Button>
+      <div className='sm:basis-full'>
+        <Controller
+          control={form.control}
+          name='language'
+          render={({ field }) => (
+            <CollectionLanguageField
+              language={field.value ?? null}
+              onLanguageChange={field.onChange}
+            />
+          )}
+        />
+      </div>
     </form>
   )
 }

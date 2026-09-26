@@ -31,6 +31,7 @@ const createCollection = (organizationId: string, name = 'Harry Potter') =>
     collectionId: `collection_${crypto.randomUUID()}`,
     createdByUserId: userId,
     description: null,
+    language: null,
     name,
   })
 
