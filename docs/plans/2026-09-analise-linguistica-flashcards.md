@@ -1,8 +1,8 @@
 # Plano: análise linguística dos flashcards (inglês ↔ português)
 
-Estado: ordem de entrega implementada, exceto a avaliação da seção 2. O modelo
-inicial é `deepseek/deepseek-v4-flash`, validado só por um teste manual com
-seis cartões. As decisões da seção 4 viraram as Decisões 027 e 028 do
+Estado: ordem de entrega implementada. A avaliação da seção 2 confirmou
+`deepseek/deepseek-v4-flash` no portão automático; falta a nota humana. A
+seção 6 é a próxima entrega. As decisões da seção 4 viraram as Decisões 027 e 028 do
 [índice](../decisions/README.md).
 
 **Problema:** o verso do cartão não ensina a pronunciar nem a classificar a
@@ -111,8 +111,57 @@ para brasileiros:
   como linha de base.
 - **Candidatos:** deepseek-v4-flash, gpt-5-nano, gemini-2.5-flash-lite,
   mistral-small-2603, gemini-3.1-flash-lite e, como teto, gemini-3.8-flash.
-- **Hipótese não verificada:** deepseek-v4-flash ou gemini-2.5-flash-lite
-  passam no portão.
+- **Hipótese:** deepseek-v4-flash ou gemini-2.5-flash-lite passam no portão.
+  Confirmada só para o DeepSeek; ver o resultado abaixo.
+
+### Resultado da avaliação (2026-09-26)
+
+O relatório completo, com método, erros por modelo e achados, está em
+[`2026-09-analise-linguistica-eval/README.md`](2026-09-analise-linguistica-eval/README.md). O
+runner passa cada item pelo mesmo caso de uso e analisador do worker, com o
+léxico vazio. As respostas brutas ficam em `results/`.
+
+A primeira rodada do DeepSeek teve só 31,6% no tempo verbal. O defeito estava
+no prompt, não no modelo: o prompt pedia o tempo de cada palavra, e o modelo
+respondia com o nome da forma, como "Present Participle" para "watching" em
+"are watching". O prompt passou a pedir o tempo da locução verbal inteira,
+repetido em cada palavra dela. Essa rodada está em `results/prompt-v1/`. Todos
+os modelos abaixo rodaram com o prompt corrigido.
+
+| Modelo | JSON válido | IPA | Classe | Flexão | Tempo verbal | Latência (mediana) | Custo (60 itens) | Portão automático |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `deepseek/deepseek-v4-flash` | 100% | 100% | 100% | 100% | 100% | 7,4 s | US$ 0,0076 | passa |
+| `google/gemini-3.8-flash` ¹ | 100% | 100% | 100% | 100% | 100% | 1,9 s | US$ 0,1198 | passa |
+| `anthropic/claude-haiku-4.5` | 100% | 100% | 100% | 100% | 100% | 3,3 s | US$ 0,2329 | passa |
+| `google/gemini-3.1-flash-lite` | 96,7% | 100% | 100% | 100% | 100% | 2,6 s | US$ 0,0589 | não passa |
+| `google/gemini-2.5-flash-lite` | 98,3% | 100% | 100% | 100% | 50% | 2,4 s | US$ 0,0143 | não passa |
+| `openai/gpt-5-nano` ¹ | 73,3% | 92,6% | 96,3% | 90% | 5% | 2,1 s | US$ 0,0097 | não passa |
+| `mistralai/mistral-small-2603` | — | — | — | — | — | — | — | não avaliado ² |
+
+¹ Esses modelos não aceitam o pedido de produção. O Gemini 3.8 não deixa
+desligar o raciocínio e o GPT-5 não aceita `temperature`, então rodaram com
+`reasoning.effort: minimal`. Adotar um deles exige esse ajuste no adapter.
+² O provedor devolveu 429 (limite de taxa) em 49 de 60 chamadas e a rodada foi
+cancelada.
+
+**Leitura:**
+
+- **Escolha:** o `deepseek/deepseek-v4-flash` passa no portão automático e é
+  o mais barato: 16 vezes menos que o Gemini 3.8 e 30 vezes menos que o Haiku.
+  Fica como modelo de produção. A latência de 7,4 s é o preço; está anotada
+  para análise futura e não é o foco agora, porque a geração é em segundo
+  plano.
+- **Reserva:** o `gemini-3.8-flash` fica como reserva, se o DeepSeek piorar ou
+  ficar indisponível.
+- **Falha que a métrica não pega:** o DeepSeek deu "Base Form" ao "drink" de
+  "should drink". A métrica confere só o "should"; o nome do modal saiu certo.
+- **JSON quebrado mesmo com schema estrito:** na rodada anterior ao ajuste, o
+  DeepSeek devolveu uma chave com erro de digitação (`infriction`), mesmo com
+  schema estrito e `require_parameters`. Nem todo provedor aplica o schema de
+  fato. O Zod barra a resposta e o worker tenta de novo, então nada errado é
+  gravado.
+- **Falta a métrica humana:** a nota ≥ 4 para "soa como" e "som da vogal"
+  ainda não foi dada. A aprovação acima é só do portão automático.
 
 Detalhes da integração:
 
@@ -244,3 +293,107 @@ com o texto do protótipo.
 
 **Fora deste plano:** cache do áudio do ElevenLabs por forma do léxico (hoje
 cada clique em ouvir gera uma síntese) e edição manual da análise pelo usuário.
+
+## 6. Próxima entrega: área administrativa de métricas da análise
+
+**Problema:** depois do deploy, ninguém vê se a análise continua certa, quanto
+custa e quem a consome. Uma troca de modelo ou de prompt pode piorar o IPA ou o
+tempo verbal sem que ninguém perceba. **Resolvido quando:** um operador da
+plataforma acompanha e audita, por período, modelo, versão do prompt,
+organização e usuário, estas métricas: JSON válido, IPA, classe, flexão, tempo
+verbal, latência mediana e custo.
+
+### O que dá para medir em cada chamada e o que precisa de referência
+
+Nem toda métrica sai sozinha do tráfego real. Em produção não existe resposta
+certa para comparar, então a área separa dois tipos de métrica:
+
+| Métrica | Fonte | Cobertura |
+| --- | --- | --- |
+| JSON válido | o parse do Zod e a cobertura das formas pedidas, gravados em cada chamada | 100% das chamadas |
+| Latência (mediana e p95) | o tempo de cada chamada ao analisador | 100% |
+| Custo | `usage.cost` da resposta da OpenRouter, mais os tokens | 100% |
+| Chamadas evitadas pelo léxico | formas pedidas contra formas já no léxico | 100% |
+| IPA | automático contra o CMUdict convertido para IPA, quando a palavra está no dicionário; senão, auditoria | parcial automática |
+| Classe, flexão, tempo verbal | (a) rodada do conjunto de referência (seção 2); (b) auditoria humana por amostragem | amostra |
+
+A rodada do conjunto de referência roda a cada troca de modelo ou de prompt.
+O script de avaliação da seção 2 passa a gravar o resultado no banco em vez de
+um arquivo, e a área mostra a comparação entre as rodadas.
+
+### Dados
+
+- **`analysis_calls`:** uma linha por chamada ao analisador, com:
+  - `organization_id`, `flashcard_id` e `requested_by_user_id`;
+  - `model` e `prompt_version` (hash do system prompt);
+  - `status` (`ok`, `invalid`, `transport_error`) e o erro;
+  - `latency_ms`, os tokens de entrada e saída e `cost_usd`;
+  - `forms_requested` e `forms_from_lexicon`;
+  - `attempt`.
+
+  O worker grava a linha junto com o resultado, sem guardar o texto do cartão:
+  a linha aponta para o cartão.
+- **`analysis_jobs.requested_by_user_id`:** quem criou ou editou o cartão que
+  gerou o job. Hoje o job só tem a organização. É esse campo que permite
+  separar as métricas por usuário.
+- **`analysis_reviews`:** o veredito de um revisor sobre uma análise real ou
+  uma entrada do léxico. Cada campo (IPA, classe, flexão, tempo verbal, "soa
+  como") recebe certo, errado ou não se aplica, com uma nota opcional. A amostra
+  diária é sorteada entre as análises prontas.
+- **`analysis_eval_runs`:** o resultado de cada rodada do conjunto de
+  referência, por modelo e versão do prompt.
+
+### Por usuário
+
+- As métricas se agrupam pelo usuário que disparou a chamada e pela
+  organização dele.
+- O cache distorce a atribuição: a primeira pessoa a cadastrar uma palavra paga
+  a chamada e as seguintes a reutilizam de graça. Por isso a área mostra lado a
+  lado as chamadas feitas e os cartões analisados de cada usuário, sem ratear
+  o custo.
+
+### Acesso e auditoria
+
+- **Papel de operador da plataforma:** ler métricas de várias organizações
+  cruza a isolação por organização (Decisão 017). Isso exige um papel acima dos
+  papéis de organização e uma decisão a registrar antes da implementação.
+  Dono: `software-architect`.
+- **Agregados sem texto:** os números agregados não mostram texto de cartão.
+  Abrir um cartão específico na auditoria mostra o texto e grava quem abriu,
+  quando e por quê (auditoria da auditoria).
+- **Somente leitura:** a área não edita análises. Corrigir uma entrada do
+  léxico continua fora do plano; ver "Fora deste plano" na seção 5.
+
+### Telas
+
+1. **Painel:**
+   - os indicadores das sete métricas;
+   - os filtros de período, modelo, versão do prompt, organização e usuário;
+   - a série diária de volume, custo e taxa de JSON válido.
+2. **Chamadas:** a lista paginada com filtro por status, para investigar
+   falhas e retries.
+3. **Auditoria:** a fila da amostra do dia, com o formulário de veredito por
+   campo. As taxas de IPA, classe, flexão e tempo verbal do painel saem daqui e
+   das rodadas de referência.
+4. **Rodadas de avaliação:** a tabela da seção 2 por rodada, para comparar
+   modelos e versões do prompt antes de trocar `OPENROUTER_MODEL`.
+
+### Ordem de entrega
+
+1. Decisão do papel de operador e da leitura entre organizações.
+2. `engineering-contract`: os schemas das métricas, dos filtros e do veredito.
+3. `engineering-persistence`: `analysis_calls`, `requested_by_user_id`,
+   `analysis_reviews` e `analysis_eval_runs`, com os índices por período,
+   modelo e usuário. O worker grava a chamada.
+4. `engineering-api`: as rotas administrativas protegidas pelo papel de
+   operador.
+5. `engineering-web`: a área administrativa, as stories com `play` para os
+   filtros e a auditoria, e um E2E de "operador audita uma análise".
+
+**Em aberto:**
+- a latência do DeepSeek, de 7,4 s de mediana na avaliação: medir a real no
+  painel e revisitar a escolha se o cartão pendente incomodar;
+- por quanto tempo guardar `analysis_calls`;
+- se o próprio usuário deve ver o próprio consumo;
+- alertas quando a taxa de JSON válido ou de acerto cair abaixo do portão
+  da seção 2.
