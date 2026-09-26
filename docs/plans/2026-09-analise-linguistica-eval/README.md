@@ -3,8 +3,11 @@
 Rodada de 2026-09-26, feita para o portão da seção 2 do
 [plano](../2026-09-analise-linguistica-flashcards.md).
 
-**Decisão:** manter o `deepseek/deepseek-v4-flash` em produção. A latência
-fica registrada para análise futura e não é o foco agora.
+**Decisão:** manter o `deepseek/deepseek-v4-flash` em produção. É o único
+modelo do beta. A latência fica registrada para análise futura e não é o
+foco agora. O modelo de fallback será escolhido no futuro. Depois da
+comparação, o prompt e a temperatura foram ajustados, só com o DeepSeek
+(ver "Ajuste de temperatura e prompt").
 
 ## Método
 
@@ -16,8 +19,9 @@ fica registrada para análise futura e não é o foco agora.
     lado em inglês.
 - **Execução:** [`run.ts`](run.ts) passa cada item pelo mesmo
   `processAnalysisJob` e pelo mesmo `createOpenRouterAnalyzer` do worker, com
-  o mesmo prompt e schema e o léxico vazio. Cada modelo gera um
-  `results/<modelo>.json`.
+  o mesmo prompt e schema e o léxico vazio. Cada rodada gera um
+  `results/<rótulo>.json`. As respostas da comparação de modelos estão em
+  `results/model-comparison/`.
   - O retry só acontece em falha de transporte (408, 429, 5xx, timeout).
   - Resposta malformada não tem retry: é justamente o que se mede.
 - **Pontuação:** [`score.ts`](score.ts) compara cada resposta com a
@@ -33,8 +37,14 @@ fica registrada para análise futura e não é o foco agora.
 Para refazer:
 
 ```bash
-bun --env-file .env docs/plans/2026-09-analise-linguistica-eval/run.ts [modelo...]
+bun --env-file .env docs/plans/2026-09-analise-linguistica-eval/run.ts --temperature=0 --prompt=prompts/v5.txt --label=deepseek-t0-v5
 ```
+
+```bash
+bun --env-file .env docs/plans/2026-09-analise-linguistica-eval/judge.ts deepseek-t0-v5
+```
+
+O runner só chama o `deepseek/deepseek-v4-flash`.
 
 ```bash
 bun docs/plans/2026-09-analise-linguistica-eval/score.ts
@@ -43,7 +53,8 @@ bun docs/plans/2026-09-analise-linguistica-eval/score.ts
 ## Resultado
 
 Portão da seção 2: JSON válido ≥ 99%, IPA ≥ 90% e tempo verbal ≥ 95%. A nota
-humana ≥ 4 ainda não foi dada.
+humana foi substituída pelo critério da seção "Ajuste de temperatura e
+prompt".
 
 | Modelo | JSON válido | IPA | Classe | Flexão | Tempo verbal | Latência (mediana) | Custo (60 itens) | Portão automático |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -57,7 +68,8 @@ humana ≥ 4 ainda não foi dada.
 
 ¹ Não aceitam o pedido de produção. O Gemini 3.8 não deixa desligar o
 raciocínio e o GPT-5 não aceita `temperature`; rodaram com
-`reasoning.effort: minimal` (`requestOverrides` em `run.ts`).
+`reasoning.effort: minimal`. Esse ajuste existiu só nessa rodada e saiu do
+runner.
 ² 429 do provedor em 49 de 60 chamadas; rodada cancelada.
 
 A latência é a do último pedido de cada item, com quatro chamadas em paralelo
@@ -115,6 +127,72 @@ teve estes números:
   devolveu a chave `infriction` mesmo com schema estrito e
   `require_parameters`. O Zod barra a resposta e o worker tenta de novo.
   Acompanhar a taxa de JSON inválido em produção.
-- **Reserva:** o `gemini-3.8-flash` passa no portão e é o mais rápido. Adotá-lo
-  exige que o adapter aceite `reasoning.effort` por modelo.
-- **Nota humana pendente:** faltam as notas de "soa como" e "som da vogal".
+- **Fallback:** ainda não há modelo reserva; a escolha fica para o futuro. O
+  `gemini-3.8-flash` passou no portão, mas custa 16 vezes mais.
+
+## Ajuste de temperatura e prompt (2026-09-26)
+
+Só DeepSeek, por custo: nenhum outro modelo gera nem julga.
+
+### Critério para "soa como" e "som da vogal"
+
+O critério substitui a nota humana da seção 2 do plano e está em
+[`judge.ts`](judge.ts).
+
+**Critério A:** gratuito e determinístico. A fonte é o
+[CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict)
+(Carnegie Mellon, licença BSD). O recorte usado está em
+[`sources/cmudict-subset.dict`](sources/cmudict-subset.dict). Para cada "soa
+como", ele confere:
+
+- **Sílabas:** o número bate com o de vogais do dicionário. Palavras de 3 ou
+  mais sílabas podem perder uma.
+- **Tônica:** só a sílaba tônica do dicionário está em maiúsculas.
+- **Vogal tônica:** está grafada pela chave do prompt, que mantém separados
+  /æ/ "é" e /ʌ/ "â".
+- **Sem vogal extra:** não há vogal depois de consoante final. O /l/ final
+  pode ser escrito "u".
+- **Sem "tch"/"dj" falso:** esses dígrafos só aparecem onde o inglês tem
+  /tʃ/ ou /dʒ/.
+- **Pares mínimos:** ship/sheep, bit/beat, fill/feel, cat/cut, bad/bud e
+  hat/hut saem com grafias diferentes, ignorando acentos.
+
+**Critério B:** o próprio DeepSeek dá nota de 1 a 5 ao "som da vogal", com
+uma rubrica fixa e a pronúncia do dicionário na mão. Seis controles com nota
+conhecida calibram o juiz. **O critério B não é confiável:** a média ficou
+entre 4,5 e 4,7 em todas as variantes, e o controle com vogal errada recebeu
+de 2 a 4 conforme a rodada. Não serve para decidir e não compensa o custo.
+
+### Resultado
+
+Uma ou duas rodadas por combinação:
+
+| Prompt | Temperatura | Vogal tônica | Pares mínimos | Demais do critério A | Tempo verbal | Flexão |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| v2 (anterior) | 0 / 0,2 / 0,5 | 85–90% | 33–50% | 97,5–100% | 100% | 97–100% |
+| v3: chave de vogais | 0 / 0,2 / 0,5 | 95–100% | 100% | 97,5–100% | 90–95% | 97–100% |
+| v4: v3 + tempo obrigatório | 0 / 0,2 / 0,5 | 95–100% | 100% | 97,5–100% | 90–95% | 93,8% |
+| **v5: v4 + "used to", modal e plural irregular** | **0** | **97,5–100%** | **100%** | **97,5–100%** | **95–100%** | **96,9%** |
+| v5 | 0,2 | 97,5% | 83,3% | 97,5–100% | 90% | 96,9% |
+
+JSON válido, IPA e classe ficaram em 100% em todas as variantes. Cada rodada
+de 60 itens custou cerca de US$ 0,006 de geração.
+
+**Aplicado em produção:** prompt v5
+([`prompts/v5.txt`](prompts/v5.txt)) com temperatura 0.
+
+- **Temperatura:** em 0, duas rodadas deram números quase idênticos e o tempo
+  verbal teve o melhor resultado. Em 0,2 e 0,5, o modelo deixou mais vezes o
+  tempo de uma frase inteira vazio.
+- **Exemplos do prompt:** nenhum exemplo usa palavra do conjunto de
+  avaliação.
+
+### Ainda em aberto
+
+- **"children":** às vezes ainda sai sem a flexão "Plural".
+- **Léxico antigo:** as palavras que já estão no léxico foram geradas com o
+  prompt anterior. A coluna `model` não distingue a versão do prompt; ver o
+  próximo passo no plano.
+- **Custo por provedor:** a OpenRouter serve o DeepSeek por provedores de
+  US$ 0,094 a US$ 0,56 por milhão de tokens de saída. Fixar a ordenação por
+  preço (`provider.sort: "price"`) está anotado para a área de métricas.

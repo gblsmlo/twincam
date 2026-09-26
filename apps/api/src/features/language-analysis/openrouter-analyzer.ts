@@ -16,16 +16,16 @@ words: one entry for each form in forms[englishSide] — exactly those forms, in
 - partOfSpeech: noun, verb, adjective, adverb, or other — as the word is used on the card.
 - meaning: the dictionary translation in Portuguese, one to four words, independent of the card's sentence ("bought" → "comprou, comprado"), since other cards reuse it.
 - ipa: General American IPA between slashes.
-- soundsLike: the pronunciation in Portuguese spelling, syllables joined by hyphens, the stressed syllable in capitals ("RÂ-nin"). Write only the sounds English has: never add the vowel a Brazilian inserts after a final consonant ("red" is "RÉD", not "RÉ-dji"), and render the English "y" as "i" ("yesterday" is "IÉS-ter-dêi").
+- soundsLike: the pronunciation in Portuguese spelling, syllables joined by hyphens, the stressed syllable written entirely in capitals and every other syllable in lowercase ("RÂ-nin"). Every syllable has a vowel. Write only the sounds English has: never add the vowel a Brazilian inserts after a final consonant ("red" is "RÉD", not "RÉ-dji"), render the English "y" as "i" ("yesterday" is "IÉS-ter-dêi"), and write "tch" or "dj" only where English has those sounds ("tin" is "TIN", never "TCHIN"). Spell the stressed vowel by this key, so the vowels Portuguese merges stay apart: /æ/ "é" ("man" "MÉN"), /ʌ/ "â" ("sun" "SÂN"), /ɑ/ "á" ("hot" "RÁT"), /ɔ/ "ó", /ɛ/ "é", /ɪ/ "i" ("sit" "SIT"), /i/ "ii" ("seat" "SIIT"), /ʊ/ "u", /u/ "uu" ("food" "FUUD"), /eɪ/ "êi", /oʊ/ "ôu", /aɪ/ "ái", /aʊ/ "áu", /ɝ/ "âr" ("bird" "BÂRD").
 - vowelSound: one or two sentences on the stressed vowel: which Portuguese sound it is close to, and the mistake a Brazilian usually makes.
 - forms: the inflections joined by " · " — verbs "run · ran · run · running", nouns "child · children" — or null when the word does not inflect.
-- inflection: when this form is itself an inflection (past, participle, -ing, third person, plural, comparative), its English grammar name in Title Case ("Simple Past") and a Portuguese explanation; otherwise null.
+- inflection: when this form is itself an inflection (past, participle, -ing, third person, plural, comparative), its English grammar name in Title Case ("Simple Past") and a Portuguese explanation; an irregular form counts too ("mice": "Plural", "went": "Simple Past"); otherwise null.
 
 context: when "withContext" is true and the English face has more than one word, otherwise null.
 - ipa: IPA of the whole English face, between slashes.
 - grammarTip: the main grammar point of the sentence, with a title and a body that compares it with Portuguese; null when there is none worth teaching.
 - words: one entry for each form in sentenceForms[englishSide], with its meaning inside this sentence and its tense.
-- tense: for every word of a verb phrase — the main verb with its auxiliaries or modal, such as "are running", "had been sleeping", "will open", "is going to fall", "can swim", "was painted" — the tense or structure of the whole phrase, the same on each of its words, with its English name in Title Case and a Portuguese explanation. Use the usual grammar names: the twelve tenses ("Present Continuous", "Past Perfect Continuous", "Simple Future"…), "Future with Going To", "Used To", "Imperative", "Modal (can)", a conditional ("Second Conditional"), and a passive as the tense plus "Passive" ("Simple Present Passive"). Never the name of the word's own form — "Present Participle", "Past Participle", "Base Form" or "Infinitive" belong in the lexicon's inflection. tense is null for words outside a verb phrase.
+- tense: for every word of a verb phrase — the main verb with its auxiliaries or modal, such as "are running", "had been sleeping", "will open", "is going to fall", "can swim", "was painted" — the tense or structure of the whole phrase, the same on each of its words, with its English name in Title Case and a Portuguese explanation. Use the usual grammar names: the twelve tenses ("Present Continuous", "Past Perfect Continuous", "Simple Future"…), "Future with Going To", "Used To", "Imperative", "Modal (can)", a conditional ("Second Conditional"), and a passive as the tense plus "Passive" ("Simple Present Passive"). Never the name of the word's own form — "Present Participle", "Past Participle", "Base Form" or "Infinitive" belong in the lexicon's inflection. Every sentence has at least one verb phrase — "used to" with its verb and a modal with its verb are verb phrases too — and every word of it gets the tense, never null: a modal and its verb both get the modal's name ("can swim": "Modal (can)" on each). tense is null only for words outside a verb phrase.
 
 Never describe a word you were not asked for.`
 
@@ -98,7 +98,9 @@ export const createOpenRouterAnalyzer = ({
           json_schema: { name: 'card_analysis', schema: analyzerJsonSchema, strict: true },
           type: 'json_schema',
         },
-        temperature: 0.2,
+        // The most stable setting on the evaluation set: at 0.2 and 0.5 the
+        // tense of a phrase is dropped more often.
+        temperature: 0,
       }),
       headers: {
         Authorization: `Bearer ${apiKey}`,

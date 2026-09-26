@@ -1,8 +1,11 @@
 # Plano: análise linguística dos flashcards (inglês ↔ português)
 
-Estado: ordem de entrega implementada. A avaliação da seção 2 confirmou
-`deepseek/deepseek-v4-flash` no portão automático; falta a nota humana. A
-seção 6 é a próxima entrega. As decisões da seção 4 viraram as Decisões 027 e 028 do
+Estado: ordem de entrega implementada. A avaliação da seção 2 confirmou o
+`deepseek/deepseek-v4-flash`, único modelo do beta. A nota humana foi
+substituída por um critério contra o CMUdict, e o ajuste que ele guiou (prompt
+v5, temperatura 0) está em produção; ver o
+[relatório](2026-09-analise-linguistica-eval/README.md). A seção 6 está no
+backlog, sem data. As decisões da seção 4 viraram as Decisões 027 e 028 do
 [índice](../decisions/README.md).
 
 **Problema:** o verso do cartão não ensina a pronunciar nem a classificar a
@@ -294,7 +297,7 @@ com o texto do protótipo.
 **Fora deste plano:** cache do áudio do ElevenLabs por forma do léxico (hoje
 cada clique em ouvir gera uma síntese) e edição manual da análise pelo usuário.
 
-## 6. Próxima entrega: área administrativa de métricas da análise
+## 6. Backlog: área administrativa de métricas da análise
 
 **Problema:** depois do deploy, ninguém vê se a análise continua certa, quanto
 custa e quem a consome. Uma troca de modelo ou de prompt pode piorar o IPA ou o

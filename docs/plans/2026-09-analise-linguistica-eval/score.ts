@@ -126,10 +126,12 @@ if (import.meta.main) {
   const rows: string[] = []
   const misses: string[] = []
   for (const file of files.sort()) {
-    const { model, runs } = (await Bun.file(path.join(resultsDir, file)).json()) as {
+    const { label, model, runs } = (await Bun.file(path.join(resultsDir, file)).json()) as {
+      label?: string
       model: string
       runs: ItemRun[]
     }
+    const name = label ?? model
     const scores = runs.map(scoreRun)
     const valid = rate(scores, 'valid')
     const ipa = rate(scores, 'ipa')
@@ -139,11 +141,11 @@ if (import.meta.main) {
     const median = latencies[Math.floor(latencies.length / 2)] ?? 0
     const gate = valid.value >= 0.99 && ipa.value >= 0.9 && tense.value >= 0.95
     rows.push(
-      `| \`${model}\` | ${percent(valid)} | ${percent(ipa)} | ${percent(rate(scores, 'partOfSpeech'))} | ${percent(rate(scores, 'inflection'))} | ${percent(tense)} | ${(median / 1000).toFixed(1)} s | US$ ${cost.toFixed(4)} | ${gate ? 'passa' : 'não passa'} |`,
+      `| \`${name}\` | ${percent(valid)} | ${percent(ipa)} | ${percent(rate(scores, 'partOfSpeech'))} | ${percent(rate(scores, 'inflection'))} | ${percent(tense)} | ${(median / 1000).toFixed(1)} s | US$ ${cost.toFixed(4)} | ${gate ? 'passa' : 'não passa'} |`,
     )
     const failed = scores.filter((score) => score.detail.length)
     misses.push(
-      `\n### ${model}\n`,
+      `\n### ${name}\n`,
       ...failed.map((score) => `- ${score.id}: ${score.detail.join('; ')}`),
     )
   }

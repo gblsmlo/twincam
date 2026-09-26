@@ -1,9 +1,14 @@
 /**
  * Runs the reference set through the production pipeline — the worker's use
- * case and the OpenRouter analyzer, same prompt and schema — once per model,
- * and writes each model's raw answers to `results/<model>.json`.
+ * case and the OpenRouter analyzer, same prompt and schema — on DeepSeek,
+ * and writes the raw answers to `results/<label>.json`.
  *
- *   bun --env-file .env docs/plans/2026-09-analise-linguistica-eval/run.ts [model...]
+ *   bun --env-file .env docs/plans/2026-09-analise-linguistica-eval/run.ts
+ *   bun --env-file .env docs/plans/2026-09-analise-linguistica-eval/run.ts \
+ *     --temperature=0.5 --prompt=prompts/v3.txt --label=deepseek-t0.5-v3
+ *
+ * `--temperature` and `--prompt` vary the production request for tuning;
+ * `--label` names the result file, the model by default.
  *
  * Every item starts from an empty lexicon, so every word is generated.
  */
@@ -19,15 +24,8 @@ import {
 } from '../../../packages/core/src/language-analysis'
 import { type EvalItem, evalItems } from './items'
 
-export const candidateModels = [
-  'deepseek/deepseek-v4-flash',
-  'openai/gpt-5-nano',
-  'google/gemini-2.5-flash-lite',
-  'mistralai/mistral-small-2603',
-  'google/gemini-3.1-flash-lite',
-  'google/gemini-3.8-flash',
-  'anthropic/claude-haiku-4.5',
-]
+/** The beta runs on DeepSeek only; tuning varies its temperature and prompt, never the model. */
+export const MODEL = 'deepseek/deepseek-v4-flash'
 
 export type ItemRun = {
   id: string
@@ -46,28 +44,19 @@ export const resultFile = (model: string) =>
 
 const CONCURRENCY = 4
 
-/**
- * What a model needs to differ from the production request to be served at
- * all; production would carry the same override if the model were chosen.
- */
-const requestOverrides: Record<string, (body: Record<string, unknown>) => void> = {
-  // GPT-5 rejects `temperature` and cannot turn reasoning off, only down.
-  'openai/gpt-5-nano': (body) => {
-    delete body.temperature
-    body.reasoning = { effort: 'minimal' }
-  },
-  'google/gemini-3.8-flash': (body) => {
-    body.reasoning = { effort: 'minimal' }
-  },
-}
-
-// Mistral rate-limits upstream at four concurrent calls.
-const concurrency: Record<string, number> = { 'mistralai/mistral-small-2603': 1 }
 // Only a transport failure is retried: a malformed answer is what the
 // evaluation measures.
 const TRANSIENT = /OpenRouter answered (408|429|5\d\d)|timed out|TimeoutError|aborted/i
 
-const runItem = async (model: string, apiKey: string, item: EvalItem): Promise<ItemRun> => {
+/** A tuning variant: what replaces the production request's temperature and system prompt. */
+export type Variant = { systemPrompt?: string; temperature?: number }
+
+const runItem = async (
+  model: string,
+  apiKey: string,
+  item: EvalItem,
+  variant: Variant,
+): Promise<ItemRun> => {
   const run: ItemRun = {
     analysis: null,
     attempts: 0,
@@ -87,12 +76,15 @@ const runItem = async (model: string, apiKey: string, item: EvalItem): Promise<I
       appName: 'twincam-eval',
       appUrl: 'http://localhost',
       fetch: (async (url: string, init: RequestInit) => {
-        const override = requestOverrides[model]
-        if (override) {
-          const body = JSON.parse(String(init.body)) as Record<string, unknown>
-          override(body)
-          init.body = JSON.stringify(body)
+        const body = JSON.parse(String(init.body)) as {
+          messages: { content: string }[]
+          temperature?: number
+        } & Record<string, unknown>
+        if (variant.temperature !== undefined) body.temperature = variant.temperature
+        if (variant.systemPrompt !== undefined && body.messages[0]) {
+          body.messages[0].content = variant.systemPrompt
         }
+        init.body = JSON.stringify(body)
         const response = await fetch(url, init)
         if (response.ok) {
           const body = (await response.clone().json()) as { usage?: ItemRun['usage'] }
@@ -139,29 +131,29 @@ const runItem = async (model: string, apiKey: string, item: EvalItem): Promise<I
   return run
 }
 
-const runModel = async (model: string, apiKey: string) => {
+const runModel = async (model: string, apiKey: string, variant: Variant, label: string) => {
   const queue = [...evalItems]
   const runs: ItemRun[] = []
   const worker = async () => {
     for (let item = queue.shift(); item; item = queue.shift()) {
-      const run = await runItem(model, apiKey, item)
+      const run = await runItem(model, apiKey, item, variant)
       runs.push(run)
       process.stdout.write(run.error ? 'x' : '.')
     }
   }
   const started = performance.now()
-  await Promise.all(Array.from({ length: concurrency[model] ?? CONCURRENCY }, worker))
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker))
   const order = new Map(evalItems.map((item, index) => [item.id, index]))
   runs.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
   await Bun.write(
-    resultFile(model),
-    `${JSON.stringify({ model, ranAt: new Date().toISOString(), runs }, null, 2)}\n`,
+    resultFile(label),
+    `${JSON.stringify({ label, model, ranAt: new Date().toISOString(), runs, variant }, null, 2)}\n`,
   )
   // The results are versioned, so they follow the repository's formatter.
-  Bun.spawnSync(['bunx', 'biome', 'format', '--write', resultFile(model)])
+  Bun.spawnSync(['bunx', 'biome', 'format', '--write', resultFile(label)])
   const failed = runs.filter((run) => run.error).length
   process.stdout.write(
-    ` ${model}: ${runs.length - failed}/${runs.length} ok in ${Math.round((performance.now() - started) / 1000)} s\n`,
+    ` ${label}: ${runs.length - failed}/${runs.length} ok in ${Math.round((performance.now() - started) / 1000)} s\n`,
   )
 }
 
@@ -169,9 +161,18 @@ if (import.meta.main) {
   const apiKey = process.env.OPENROUTER_API_KEY
   if (!apiKey) throw new Error('OPENROUTER_API_KEY is not set; run with --env-file .env')
   await mkdir(resultsDir, { recursive: true })
-  const models = process.argv.slice(2)
-  for (const model of models.length ? models : candidateModels) {
-    process.stdout.write(`${model} `)
-    await runModel(model, apiKey)
+  const args = process.argv.slice(2)
+  const flag = (name: string) =>
+    args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3)
+  const temperature = flag('temperature')
+  const promptFile = flag('prompt')
+  const variant: Variant = {
+    systemPrompt: promptFile
+      ? await Bun.file(path.join(import.meta.dir, promptFile)).text()
+      : undefined,
+    temperature: temperature === undefined ? undefined : Number(temperature),
   }
+  const label = flag('label') ?? MODEL
+  process.stdout.write(`${label} `)
+  await runModel(MODEL, apiKey, variant, label)
 }

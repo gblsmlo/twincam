@@ -1,0 +1,937 @@
+{
+  "judge": "deepseek/deepseek-v4-flash",
+  "judgedAt": "2026-09-26T04:14:52.834Z",
+  "label": "deepseek-t0.2-v3",
+  "words": [
+    {
+      "answer": {
+        "form": "red",
+        "meaning": "vermelho",
+        "soundsLike": "RÉD",
+        "vowelSound": "O 'e' é aberto, como em 'pé'. O brasileiro costuma soltar um 'i' depois do 'd' final, dizendo 'rédi'."
+      },
+      "dictionary": ["/rɛd/"],
+      "id": "control-red",
+      "respelling": null,
+      "vowelSound": {
+        "reason": "Nomeia a vogal tônica aberta /ɛ/, compara corretamente com o 'e' de 'pé' e aponta o erro comum de epêntese do 'i' no final.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "bed",
+        "meaning": "cama",
+        "soundsLike": "BÉD",
+        "vowelSound": "É o 'é' aberto de 'pé'. O brasileiro tende a soltar um 'i' depois do 'd' final, dizendo 'bédi'."
+      },
+      "dictionary": ["/bɛd/"],
+      "id": "control-bed",
+      "respelling": null,
+      "vowelSound": {
+        "reason": "A nota identifica corretamente a vogal tônica /ɛ/ comparando-a ao 'é' de 'pé' e aponta um erro real de epêntese vocálica no 'd' final, comum a falantes do português brasileiro.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "time",
+        "meaning": "tempo",
+        "soundsLike": "TÁIM",
+        "vowelSound": "É o ditongo 'ai' de 'pai'. O cuidado é não acrescentar vogal depois do 'm', como em 'táime'."
+      },
+      "dictionary": ["/taɪm/"],
+      "id": "control-time",
+      "respelling": null,
+      "vowelSound": {
+        "reason": "A nota identifica corretamente o ditongo /aɪ/ como o de 'pai' e aponta um erro comum de brasileiros (epêntese de vogal após o 'm' final), sendo precisa e específica.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "cat",
+        "meaning": "gato",
+        "soundsLike": "KÉT",
+        "vowelSound": "Soa como o 'â' fechado de 'câmera', com a boca quase fechada."
+      },
+      "dictionary": ["/kæt/"],
+      "id": "control-cat-wrong-vowel",
+      "respelling": null,
+      "vowelSound": {
+        "reason": "A nota identifica o som de vogal tônica corretamente, mas a comparação com o 'â' fechado de 'câmera' é imprecisa, pois o som de /æ/ é mais aberto e a boca não fica quase fechada, o que pode induzir ao erro.",
+        "score": 3
+      }
+    },
+    {
+      "answer": {
+        "form": "ship",
+        "meaning": "navio",
+        "soundsLike": "XIP",
+        "vowelSound": "É um 'i' longo e tenso, como o 'i' de 'aqui' bem esticado."
+      },
+      "dictionary": ["/ʃɪp/"],
+      "id": "control-ship-long-vowel",
+      "respelling": null,
+      "vowelSound": {
+        "reason": "A nota compara o 'i' tenso de /ʃɪp/ com o 'i' de 'aqui', que é o 'i' do português, mas o som correto é o 'ɪ' (vogal relaxada), não o 'i' tenso. Isso levaria o aluno a pronunciar 'ship' como 'xíp', com o 'i' do português, que é um erro comum.",
+        "score": 2
+      }
+    },
+    {
+      "answer": {
+        "form": "bud",
+        "meaning": "broto",
+        "soundsLike": "BÂD",
+        "vowelSound": "É o 'a' bem aberto de 'pá', com a boca toda aberta."
+      },
+      "dictionary": ["/bʌd/"],
+      "id": "control-bud-open-a",
+      "respelling": null,
+      "vowelSound": {
+        "reason": "A vogal tônica em 'bud' é /ʌ/, não o 'a' aberto de 'pá' (/a/); essa comparação faria o aluno pronunciar a palavra como 'bad'.",
+        "score": 2
+      }
+    },
+    {
+      "answer": {
+        "form": "bought",
+        "meaning": "comprar",
+        "soundsLike": "BÓT",
+        "vowelSound": "O 'ó' é aberto como em 'pó'. Brasileiros tendem a fechar demais, como em 'pôr'."
+      },
+      "dictionary": ["/bɑt/", "/bɔt/"],
+      "id": "bought",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "Nomeia a vogal tônica aberta /ɔ/ (ó), compara corretamente com o 'ó' de 'pó' e aponta o erro comum de fechamento como em 'pôr'.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "ran",
+        "meaning": "correr",
+        "soundsLike": "RÉN",
+        "vowelSound": "O 'é' é aberto como em 'pé'. Brasileiros tendem a fechar para 'rên' como em 'vem'."
+      },
+      "dictionary": ["/ræn/"],
+      "id": "ran",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente a vogal tônica /æ/ como 'é' aberto, compara com o som de 'pé' e aponta o erro comum de fechar para /e/ como em 'vem', o que é preciso e específico.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "written",
+        "meaning": "escrever",
+        "soundsLike": "RÍ-tân",
+        "vowelSound": "O som da vogal tônica é /ɪ/, próximo ao 'i' de 'sítio'. Brasileiros costumam esticar para /i/ como em 'vida'."
+      },
+      "dictionary": ["/rɪtən/"],
+      "id": "written",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente a vogal tônica /ɪ/, compara adequadamente com o 'i' de 'sítio' e aponta o erro comum de alongamento para /i/.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "went",
+        "meaning": "ir",
+        "soundsLike": "UÉNT",
+        "vowelSound": "O 'e' em 'went' soa como o 'é' de 'pé'. Brasileiros tendem a fechar demais, como em 'ente'."
+      },
+      "dictionary": ["/wɛnt/"],
+      "id": "went",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "Nomeia corretamente a vogal tônica /ɛ/ (como 'é' de 'pé'), compara com som português e aponta o erro comum de fechamento (como em 'ente').",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "taught",
+        "meaning": "ensinar",
+        "soundsLike": "TÓT",
+        "vowelSound": "O 'ó' é como o 'ó' de 'avó'. Brasileiros tendem a ditongar, dizendo 'TÓUT'."
+      },
+      "dictionary": ["/tɔt/"],
+      "id": "taught",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretemente a vogal tônica /ɔ/ e a compara com o 'ó' de 'avó', que é uma correspondência adequada no português brasileiro. Além disso, aponta um erro real: a ditongação para 'TÓUT', comum entre brasileiros ao pronunciar o /ɔ/ em final de sílaba.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "thought",
+        "meaning": "pensar",
+        "soundsLike": "TÓT",
+        "vowelSound": "O 'ó' é como o 'ó' de 'pó'. Brasileiros tendem a abrir demais, como 'ó' de 'óculos', ou a nasalizar."
+      },
+      "dictionary": ["/θɔt/"],
+      "id": "thought",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente a vogal tônica /ɔ/ (como em 'pó'), mas a comparação com 'óculos' é imprecisa, pois essa vogal em português é mais aberta que a do inglês, o que pode confundir o aluno.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "caught",
+        "meaning": "pegar, capturar",
+        "soundsLike": "CÓT",
+        "vowelSound": "O 'ó' é aberto como em 'pó'. Brasileiros tendem a fechar demais, como em 'pô'."
+      },
+      "dictionary": ["/kɑt/", "/kɔt/"],
+      "id": "caught",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia a vogal tônica correta /ɔ/ (aberta), compara com o 'ó' de 'pó' e aponta o erro comum de fechamento como em 'pô', tudo alinhado ao dicionário.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "children",
+        "meaning": "criança",
+        "soundsLike": "TCHIL-dren",
+        "vowelSound": "O 'i' tônico é como o 'i' de 'vida'. Brasileiros tendem a esticá-lo demais, como em 'chi'."
+      },
+      "dictionary": ["/tʃɪldrən/"],
+      "id": "children",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "Correto ao nomear o 'i' como o som tônico, compará-lo ao 'i' de 'vida' e apontar o alongamento excessivo comum, mas a comparação com 'chi' é imprecisa.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "women",
+        "meaning": "mulher",
+        "soundsLike": "UÍ-min",
+        "vowelSound": "O 'i' tônico é curto, como em 'kit'. Brasileiros tendem a alongá-lo ou fechá-lo como em 'fino'."
+      },
+      "dictionary": ["/wɪmən/"],
+      "id": "women",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente o som /ɪ/ (como em 'kit'), compara com o português e aponta o erro real de alongamento ou fechamento, sendo precisa e útil.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "feet",
+        "meaning": "pé",
+        "soundsLike": "FIIT",
+        "vowelSound": "O som é o 'i' longo do inglês, como em 'see'. Brasileiros tendem a pronunciar curto demais, como em 'fit'."
+      },
+      "dictionary": ["/fit/"],
+      "id": "feet",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente a vogal tônica /i/ (como em 'see') e aponta o erro típico de encurtamento por influência do português, mas a comparação com 'fit' é imprecisa, pois em 'fit' a vogal é /ɪ/, não o mesmo som.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "knife",
+        "meaning": "faca",
+        "soundsLike": "NÁIF",
+        "vowelSound": "O som é /aɪ/, como em 'pai' no português. Brasileiros costumam reduzir para /i/ puro, dizendo 'NIF'."
+      },
+      "dictionary": ["/naɪf/"],
+      "id": "knife",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente o ditongo /aɪ/, compara com 'pai' (som próximo) e aponta o erro real de redução a /i/.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "island",
+        "meaning": "ilha",
+        "soundsLike": "ÁI-lând",
+        "vowelSound": "A sílaba tônica é 'ái', como o ditongo 'ai' em 'pai'. Brasileiros tendem a reduzir o ditongo a 'éi' ou a separar as vogais."
+      },
+      "dictionary": ["/aɪlənd/"],
+      "id": "island",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "Nomeia corretamente o ditongo tônico /aɪ/, compara com o português 'ai' em 'pai' e aponta o erro comum de redução a 'éi' ou separação das vogais.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "doubt",
+        "meaning": "dúvida",
+        "soundsLike": "DÁUT",
+        "vowelSound": "O ditongo /aʊ/ é próximo de 'au' em 'causa'. Brasileiros tendem a substituir por /o/ ou /u/, dizendo 'dôut' ou 'dut'."
+      },
+      "dictionary": ["/daʊt/"],
+      "id": "doubt",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente o ditongo /aʊ/, compara com 'au' de 'causa' (som próximo) e aponta a substituição por /o/ ou /u/, erro comum de brasileiros.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "answer",
+        "meaning": "resposta",
+        "soundsLike": "ÉN-sâr",
+        "vowelSound": "A vogal tônica é o /æ/, que não existe em português. Brasileiros tendem a trocar por /ẽ/ (como em 'mente'), mas o som é mais aberto, como um 'é' prolongado."
+      },
+      "dictionary": ["/ænsɚ/"],
+      "id": "answer",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente a vogal tônica /æ/, compara com um som português de forma imprecisa ('é' prolongado não é exato, mas não induz a erro grave) e aponta a troca por /ẽ/, que é um erro comum. A comparação poderia ser mais precisa, mas não é enganosa.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "listen",
+        "meaning": "escutar, ouvir",
+        "soundsLike": "LIS-ân",
+        "vowelSound": "O 'i' tônico é como o 'i' de 'sino'. Brasileiros tendem a fechar demais, puxando para 'ii' (como em 'see')."
+      },
+      "dictionary": ["/lɪsən/"],
+      "id": "listen",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente a vogal tônica /ɪ/ e a compara com o 'i' de 'sino', que é uma aproximação razoável, além de apontar um erro comum de brasileiros (fechar demais, como em 'see').",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "honest",
+        "meaning": "honesto",
+        "soundsLike": "Á-nist",
+        "vowelSound": "A sílaba tônica é 'Á', que soa como o 'á' de 'pá'. O brasileiro tende a fechar demais essa vogal, puxando para o 'ó'."
+      },
+      "dictionary": ["/ɑnəst/"],
+      "id": "honest",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota acerta a vogal tônica /ɑ/ e a compara com o 'á' de 'pá', mas o erro apontado ('puxar para o ó') é impreciso, pois brasileiros costumam nasalizar ou centralizar demais, não fechar para [o].",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "comb",
+        "meaning": "pente",
+        "soundsLike": "KÔUM",
+        "vowelSound": "O som é /oʊ/, próximo ao 'ôu' do português em 'pôr'. Brasileiros tendem a reduzir para /o/ fechado, perdendo o ditongo."
+      },
+      "dictionary": ["/koʊm/"],
+      "id": "comb",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente o ditongo /oʊ/, compara com 'ôu' do português e aponta a redução a /o/ fechado, erro típico de brasileiros.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "wednesday",
+        "meaning": "quarta-feira",
+        "soundsLike": "UÉN-zdei",
+        "vowelSound": "A vogal tônica é /ɛ/, parecida com o 'é' de 'pé'. Brasileiros costumam trocar por /e/ (como em 'pé' fechado) ou /i/."
+      },
+      "dictionary": ["/wɛnzdi/", "/wɛnzdeɪ/"],
+      "id": "wednesday",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente a vogal tônica /ɛ/, compara com o 'é' de 'pé' e aponta a troca comum por /e/ ou /i/, sem imprecisões.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "cat",
+        "meaning": "gato",
+        "soundsLike": "KÉT",
+        "vowelSound": "O som é próximo do 'é' de 'pé', mas mais aberto. Brasileiros costumam fechar demais, parecendo 'quête'."
+      },
+      "dictionary": ["/kæt/"],
+      "id": "cat",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "Nomeia a vogal tônica /æ/, compara corretamente com o 'é' de 'pé' (mais aberto) e aponta o erro comum de fechamento, como em 'quête'.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "cut",
+        "meaning": "cortar",
+        "soundsLike": "KÂT",
+        "vowelSound": "O som é o 'â' de 'sândalo'. Brasileiros costumam trocar por 'u' (como em 'cute'), dizendo 'KUT'."
+      },
+      "dictionary": ["/kʌt/"],
+      "id": "cut",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "Nomeia corretamente a vogal tônica /ʌ/ comparando-a ao 'â' de 'sândalo' e aponta o erro comum de substituí-la por /u/ como em 'cute'.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "bad",
+        "meaning": "ruim, mau",
+        "soundsLike": "BÉD",
+        "vowelSound": "O 'a' em 'bad' é o som /æ/, parecido com o 'é' de 'pé', mas mais aberto. Brasileiros costumam fechar demais, parecendo 'béd' com 'e' fechado."
+      },
+      "dictionary": ["/bæd/"],
+      "id": "bad",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "Nomeia o som /æ/, compara corretamente com o 'é' de 'pé' (mais aberto) e aponta o erro comum de fechar demais, como 'béd'.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "bud",
+        "meaning": "broto, gomo",
+        "soundsLike": "BÂD",
+        "vowelSound": "O som é /ʌ/, próximo ao 'â' de 'câmera'. Brasileiros tendem a pronunciar como 'u' de 'pulo'."
+      },
+      "dictionary": ["/bʌd/"],
+      "id": "bud",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente o som /ʌ/, compara-o adequadamente com o 'â' de 'câmera' e aponta o erro comum de substituí-lo pelo 'u' de 'pulo'.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "hat",
+        "meaning": "chapéu",
+        "soundsLike": "RÉT",
+        "vowelSound": "O 'a' tem som de /æ/, como em 'cat'. Brasileiros costumam trocar por /ɛ/ (é) ou /a/ (á)."
+      },
+      "dictionary": ["/hæt/"],
+      "id": "hat",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente o som /æ/, compara com 'cat' e aponta a troca comum por /ɛ/ ou /a/, sendo precisa e útil.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "hut",
+        "meaning": "cabana",
+        "soundsLike": "RÂT",
+        "vowelSound": "O som é /ʌ/, próximo ao 'â' de 'câmera'. Brasileiros costumam trocar por /u/ ('hut' vira 'rute')."
+      },
+      "dictionary": ["/hʌt/"],
+      "id": "hut",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente o som /ʌ/, compara-o com o 'â' de 'câmera' (uma aproximação razoável em português) e aponta o erro comum de substituição por /u/. É precisa e útil.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "ship",
+        "meaning": "navio",
+        "soundsLike": "XIP",
+        "vowelSound": "O som é próximo do 'i' português, mas mais curto. Brasileiros tendem a alongá-lo como 'ii'."
+      },
+      "dictionary": ["/ʃɪp/"],
+      "id": "ship",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente o som /ɪ/ como próximo ao 'i' do português, mas mais curto, e aponta o erro comum de alongamento. A comparação é precisa e útil.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "sheep",
+        "meaning": "ovelha",
+        "soundsLike": "XIIP",
+        "vowelSound": "O som é /iː/, próximo ao 'ii' português, mas mais longo. Brasileiros tendem a encurtar demais, soando como 'ip' em vez de 'iip'."
+      },
+      "dictionary": ["/ʃip/"],
+      "id": "sheep",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "Nomeia corretamente a vogal tônica /iː/, compara com o 'ii' português e aponta o erro comum de encurtamento que brasileiros cometem.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "leave",
+        "meaning": "sair, deixar",
+        "soundsLike": "LIIV",
+        "vowelSound": "O som é /iː/, como em 'ii' de 'siim'. Brasileiros tendem a pronunciar curto demais, como 'liv' em vez de 'liiv'."
+      },
+      "dictionary": ["/liv/"],
+      "id": "leave",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente o som /iː/, compara com 'ii' de 'siim' (aproximação razoável) e aponta o erro real de encurtamento da vogal pelos brasileiros.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "bit",
+        "meaning": "morder",
+        "soundsLike": "BIT",
+        "vowelSound": "O som é o 'i' curto do inglês, como em 'sit'. Brasileiros tendem a esticar para 'ii' (como em 'seat')."
+      },
+      "dictionary": ["/bɪt/"],
+      "id": "bit",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente a vogal tônica /ɪ/, compara com o som de 'sit' e aponta o erro comum de alongamento para /i/ (como em 'seat'), sendo precisa e útil.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "beat",
+        "meaning": "bater",
+        "soundsLike": "BIIT",
+        "vowelSound": "O som é o 'i' longo do inglês, como em 'see'. Brasileiros tendem a pronunciar como 'i' curto, como em 'bit'."
+      },
+      "dictionary": ["/bit/"],
+      "id": "beat",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente o som /i/ longo, compara com 'see' e aponta o erro comum de encurtar para /ɪ/ como em 'bit', mas a comparação com 'bit' é imprecisa porque a palavra 'bit' tem o som /ɪ/, não o 'i' curto do português.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "fill",
+        "meaning": "encher",
+        "soundsLike": "FIL",
+        "vowelSound": "O 'i' é curto, como em 'fim'. Brasileiros tendem a esticar para 'ii' (como em 'fio')."
+      },
+      "dictionary": ["/fɪl/"],
+      "id": "fill",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente a vogal curta /ɪ/ e a compara com o 'i' de 'fim', que é uma aproximação razoável, mas não exata (o 'i' em 'fim' é mais fechado). O erro apontado (esticar para 'ii' como em 'fio') é pertinente e comum.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "feel",
+        "meaning": "sentir",
+        "soundsLike": "FIIL",
+        "vowelSound": "O 'ii' é como o 'i' de 'sii' mas mais longo. Brasileiros costumam encurtar demais, soando como 'fil'."
+      },
+      "dictionary": ["/fil/"],
+      "id": "feel",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente a vogal tônica /i/ (como em 'sii'), compara com o português e aponta o erro real de encurtamento, mas a grafia 'sii' é imprecisa e pode confundir.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "live",
+        "meaning": "viver, morar",
+        "soundsLike": "LIV",
+        "vowelSound": "O som é /ɪ/, próximo ao 'i' de 'vida'. Brasileiros costumam alongar para /i/ (como em 'vida' com i longo), mas deve ser curto e fechado."
+      },
+      "dictionary": ["/laɪv/", "/lɪv/"],
+      "id": "live",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "Nomeia corretamente o som /ɪ/, compara com o 'i' de 'vida' e aponta o erro comum de alongamento para /i/.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "read",
+        "meaning": "ler",
+        "soundsLike": "RIID",
+        "vowelSound": "O som é o 'i' longo do português ('ii'), como em 'vida'. Brasileiros tendem a encurtar demais, soando como 'rid'."
+      },
+      "dictionary": ["/rɛd/", "/rid/"],
+      "id": "read",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota acerta o som /i/ longo, compara com o português 'ii' e aponta o erro real de encurtamento, mas a grafia 'rid' no final é ambígua (pode soar como /rɪd/).",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "lead",
+        "meaning": "liderar, conduzir",
+        "soundsLike": "LIID",
+        "vowelSound": "O som é /i/, próximo ao 'i' de 'vida'. Brasileiros costumam pronunciar curto demais, como em 'lid', mas deve ser longo e fechado."
+      },
+      "dictionary": ["/lɛd/", "/lid/"],
+      "id": "lead",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente o som /i/ e o compara com o 'i' de 'vida', mas a observação sobre a duração é genérica e não aborda a confusão com /ɛ/ (como em 'led'), que é o erro mais comum para brasileiros.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "tear",
+        "meaning": "lágrima",
+        "soundsLike": "TIR",
+        "vowelSound": "O som é o /ɪ/ português, como em 'pico'. Brasileiros tendem a esticar para /i/ (como em 'vida'), dizendo 'TIIR'."
+      },
+      "dictionary": ["/tɛr/", "/tɪr/"],
+      "id": "tear",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente o /ɪ/ como vogal tônica (embora o dicionário também aceite /ɛ/), compara com o 'i' curto do português de forma adequada e aponta o erro comum de alongar para /i/, o que é pertinente para falantes do português brasileiro.",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "wind",
+        "meaning": "vento",
+        "soundsLike": "UIND",
+        "vowelSound": "O som é /ɪ/, próximo do 'i' de 'visto'. Brasileiros tendem a esticar para 'ii' (como em 'visto' com i longo)."
+      },
+      "dictionary": ["/waɪnd/", "/wɪnd/"],
+      "id": "wind",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente o som /ɪ/ e o compara com o 'i' de 'visto', mas a observação sobre o alongamento é imprecisa, pois o erro comum é substituir por /i/ (como em 'visto'), não por uma versão longa.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "comfortable",
+        "meaning": "confortável",
+        "soundsLike": "KÂM-for-tâ-bou",
+        "vowelSound": "A vogal tônica é /ʌ/, próxima ao 'â' de 'pá'. Brasileiros costumam usar 'u' ou 'ô', mas deve ser um som curto e relaxado."
+      },
+      "dictionary": ["/kʌmfɚtəbəl/"],
+      "id": "comfortable",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota identifica corretamente a vogal tônica /ʌ/, compara-a adequadamente ao 'â' de 'pá' (som próximo, embora não idêntico) e aponta o erro típico de brasileiros de usar 'u' ou 'ô', que é uma substituição comum. A comparação é funcional e o erro é real, sem induzir a erro grave.",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "vegetable",
+        "meaning": "legume",
+        "soundsLike": "VÉDJ-tchâ-bâw",
+        "vowelSound": "O som tônico é /ɛ/, próximo ao 'é' de 'pé'. Brasileiros costumam abrir demais ou reduzir para 'i'."
+      },
+      "dictionary": ["/vɛdʒtəbəl/"],
+      "id": "vegetable",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": false,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente o som tônico /ɛ/, compara adequadamente com o 'é' de 'pé' e aponta um erro real de brasileiros (abertura excessiva ou redução para 'i').",
+        "score": 5
+      }
+    },
+    {
+      "answer": {
+        "form": "world",
+        "meaning": "mundo",
+        "soundsLike": "WÂRLD",
+        "vowelSound": "O som do 'ir' em 'world' é próximo ao 'êr' do português, mas os brasileiros tendem a pronunciar como 'uórld', com um 'u' exagerado."
+      },
+      "dictionary": ["/wɝld/"],
+      "id": "world",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota acerta o som do 'ir' como próximo ao 'êr' do português e identifica o erro comum de inserir um 'u' exagerado, mas a comparação com 'êr' é imprecisa (o som é mais centralizado e retroflexo).",
+        "score": 4
+      }
+    },
+    {
+      "answer": {
+        "form": "rhythm",
+        "meaning": "ritmo",
+        "soundsLike": "RÍ-dhâm",
+        "vowelSound": "A vogal tônica é /ɪ/, próxima do 'i' de 'vida'. Brasileiros costumam alongar ou fechar demais, dizendo 'rii' em vez de um 'i' curto."
+      },
+      "dictionary": ["/rɪðəm/"],
+      "id": "rhythm",
+      "respelling": {
+        "noEpenthesis": true,
+        "noFalsePalatalization": true,
+        "stress": true,
+        "stressedVowel": true,
+        "syllables": true
+      },
+      "vowelSound": {
+        "reason": "A nota nomeia corretamente a vogal tônica /ɪ/, compara com o 'i' de 'vida' (som breve e aberto) e aponta o erro típico de alongamento ou fechamento, resultando em 'rii'.",
+        "score": 5
+      }
+    }
+  ]
+}
