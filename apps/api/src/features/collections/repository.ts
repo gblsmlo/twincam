@@ -3,10 +3,7 @@ import { isOk } from '@twincam/core/result'
 import type { WorkspaceTx } from '@twincam/infra-database/client'
 import { withWorkspaceTransaction } from '@twincam/infra-database/workspace'
 
-import {
-  type AnalysisOperations,
-  createAnalysisOperations,
-} from '../language-analysis/analysis-persistence'
+import { type AnalysisOperations, createAnalysisOperations } from '../language-analysis'
 import { type CollectionsOperations, createCollectionsOperations } from './collections-persistence'
 
 type Operations = { analysis: AnalysisOperations; collections: CollectionsOperations }

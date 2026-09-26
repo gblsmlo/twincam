@@ -48,13 +48,16 @@ export const createDrizzleAnalysisQueue = () => {
     rescheduleJob: (job: ClaimedJob, delayMs: number, error: string) =>
       db.transaction((tx) => createAnalysisQueueOperations(tx).rescheduleJob(job, delayMs, error)),
     /**
-     * Drops the job and marks the card failed, atomically. The job goes first,
-     * as the owner: entering the workspace role afterwards is one-way for the
-     * rest of the transaction.
+     * Drops the job and marks the card failed, atomically. The owner's work
+     * goes first: entering the workspace role afterwards is one-way for the
+     * rest of the transaction. A card edited while this job ran has a newer
+     * job waiting, and its content is not the one that failed.
      */
     giveUpJob: (job: ClaimedJob) =>
       db.transaction(async (tx) => {
-        await createAnalysisQueueOperations(tx).finishJob(job.id)
+        const queue = createAnalysisQueueOperations(tx)
+        await queue.finishJob(job.id)
+        if (await queue.hasPendingJob(job.flashcardId)) return
         await applyWorkspaceContext(tx, job.organizationId)
         await createAnalysisOperations(tx, job.organizationId).markFailed(job.flashcardId)
       }),

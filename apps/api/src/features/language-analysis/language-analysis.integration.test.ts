@@ -203,6 +203,27 @@ describe('analysis queue (outbox)', () => {
     expect(await jobsFor(card.id)).toHaveLength(1)
   })
 
+  test('a card whose job skipped while its collection had no language is queued again when the language returns', async () => {
+    const organizationId = await createOrganization()
+    const collection = await createCollection(organizationId)
+    const card = await createFlashcard(organizationId, collection.id, 'house', 'casa')
+    const repository = createDrizzleCollectionsRepository(organizationId)
+
+    await repository.updateCollection({ collectionId: collection.id, language: null })
+    expect(
+      await processAnalysisJob(
+        { flashcardId: card.id, organizationId },
+        { analyzer: recordingAnalyzer().analyzer, store },
+      ),
+    ).toEqual({ status: 'skipped' })
+    await db.delete(analysisJobs).where(eq(analysisJobs.flashcardId, card.id))
+
+    await repository.updateCollection({ collectionId: collection.id, language: 'en' })
+
+    expect(await analysisOf(organizationId, card.id)).toEqual({ status: 'pending' })
+    expect(await jobsFor(card.id)).toEqual([{ attempts: 0, status: 'pending' }])
+  })
+
   test('a failed card write leaves neither analysis nor job behind', async () => {
     const organizationId = await createOrganization()
     const collection = await createCollection(organizationId)
@@ -336,6 +357,33 @@ describe('analysis worker persistence', () => {
     expect(
       await requests.retryAnalysis({ collectionId: collection.id, flashcardId: card.id }),
     ).toEqual({ ok: true, value: undefined })
+    expect(await analysisOf(organizationId, card.id)).toEqual({ status: 'pending' })
+    expect(await jobsFor(card.id)).toEqual([{ attempts: 0, status: 'pending' }])
+  })
+
+  test('giving up a job leaves a card edited meanwhile pending for its newer job', async () => {
+    const organizationId = await createOrganization()
+    const collection = await createCollection(organizationId)
+    const card = await createFlashcard(organizationId, collection.id, 'walk', 'andar')
+    const [job] = await db
+      .update(analysisJobs)
+      .set({ attempts: 1, status: 'processing' })
+      .where(eq(analysisJobs.flashcardId, card.id))
+      .returning({
+        attempts: analysisJobs.attempts,
+        flashcardId: analysisJobs.flashcardId,
+        id: analysisJobs.id,
+        organizationId: analysisJobs.organizationId,
+      })
+    if (!job) throw new Error('Expected the job')
+
+    await createDrizzleCollectionsRepository(organizationId).updateFlashcard({
+      collectionId: collection.id,
+      flashcardId: card.id,
+      front: 'walked',
+    })
+    await queue.giveUpJob(job)
+
     expect(await analysisOf(organizationId, card.id)).toEqual({ status: 'pending' })
     expect(await jobsFor(card.id)).toEqual([{ attempts: 0, status: 'pending' }])
   })

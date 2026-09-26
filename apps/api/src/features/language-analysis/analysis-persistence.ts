@@ -60,15 +60,15 @@ export const createAnalysisOperations = (tx: WorkspaceTx, organizationId: string
 
   /**
    * Marks the cards pending and writes their jobs, in the caller's
-   * transaction. A card whose analysis already matches its content is left
-   * alone, unless `retryFailed` asks to run a failed one again.
+   * transaction. Only a card whose analysis is ready for its current content is
+   * left alone: a pending one may have lost its job (the job skips while the
+   * collection has no language), and a duplicate job is absorbed by the
+   * pending-job index.
    */
-  const enqueue = async (cards: QueueableCard[], { retryFailed = false } = {}) => {
+  const enqueue = async (cards: QueueableCard[]) => {
     if (cards.length === 0) return []
 
-    const needsWork = retryFailed
-      ? sql`${flashcardAnalyses.contentHash} <> excluded.content_hash or ${flashcardAnalyses.status} = 'failed'`
-      : sql`${flashcardAnalyses.contentHash} <> excluded.content_hash`
+    const needsWork = sql`${flashcardAnalyses.contentHash} <> excluded.content_hash or ${flashcardAnalyses.status} <> 'ready'`
 
     const queued = await tx
       .insert(flashcardAnalyses)
@@ -138,21 +138,11 @@ export const createAnalysisOperations = (tx: WorkspaceTx, organizationId: string
           ),
         )
       }
-      const queued = await enqueue([card], { retryFailed: true })
-      if (queued.length > 0) return ok(undefined)
-
-      const [current] = await tx
-        .select({ status: flashcardAnalyses.status })
-        .from(flashcardAnalyses)
-        .where(
-          and(
-            eq(flashcardAnalyses.organizationId, organizationId),
-            eq(flashcardAnalyses.flashcardId, flashcardId),
-          ),
-        )
-      return current?.status === 'ready'
-        ? err(conflictError(languageAnalysisErrorCodes.alreadyReady, 'A análise já está pronta.'))
-        : ok(undefined)
+      // Only an analysis already ready for this content is left out of the queue.
+      const queued = await enqueue([card])
+      return queued.length > 0
+        ? ok(undefined)
+        : err(conflictError(languageAnalysisErrorCodes.alreadyReady, 'A análise já está pronta.'))
     },
 
     /** The card while its analysis is pending for exactly this content; `null` otherwise. */

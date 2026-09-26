@@ -20,7 +20,7 @@ import {
 } from '@twincam/infra-database/schema'
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 
-import { createAnalysisOperations } from '../language-analysis/analysis-persistence'
+import { createAnalysisOperations } from '../language-analysis'
 
 const SESSION_CARD_LIMIT = 20
 

@@ -56,6 +56,16 @@ export const createAnalysisQueueOperations = (executor: OwnerExecutor) => ({
     await executor.delete(analysisJobs).where(eq(analysisJobs.id, jobId))
   },
 
+  /** Whether the card already has a newer job waiting, enqueued by an edit. */
+  hasPendingJob: async (flashcardId: string) => {
+    const [row] = await executor
+      .select({ id: analysisJobs.id })
+      .from(analysisJobs)
+      .where(and(eq(analysisJobs.flashcardId, flashcardId), eq(analysisJobs.status, 'pending')))
+      .limit(1)
+    return row !== undefined
+  },
+
   /**
    * Puts the job back as pending after `delayMs`. When the card was edited
    * meanwhile a newer pending job already exists, and that one stays.
