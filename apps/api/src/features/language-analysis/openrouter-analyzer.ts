@@ -24,7 +24,8 @@ words: one entry for each form in forms[englishSide] — exactly those forms, in
 context: when "withContext" is true and the English face has more than one word, otherwise null.
 - ipa: IPA of the whole English face, between slashes.
 - grammarTip: the main grammar point of the sentence, with a title and a body that compares it with Portuguese; null when there is none worth teaching.
-- words: one entry for each form in sentenceForms[englishSide], with its meaning inside this sentence and, for verbs and auxiliaries, the tense in this sentence (English name in Title Case, Portuguese explanation); tense is null for the other words.
+- words: one entry for each form in sentenceForms[englishSide], with its meaning inside this sentence and its tense.
+- tense: for every word of a verb phrase — the main verb with its auxiliaries or modal, such as "are running", "had been sleeping", "will open", "is going to fall", "can swim", "was painted" — the tense or structure of the whole phrase, the same on each of its words, with its English name in Title Case and a Portuguese explanation. Use the usual grammar names: the twelve tenses ("Present Continuous", "Past Perfect Continuous", "Simple Future"…), "Future with Going To", "Used To", "Imperative", "Modal (can)", a conditional ("Second Conditional"), and a passive as the tense plus "Passive" ("Simple Present Passive"). Never the name of the word's own form — "Present Participle", "Past Participle", "Base Form" or "Infinitive" belong in the lexicon's inflection. tense is null for words outside a verb phrase.
 
 Never describe a word you were not asked for.`
 
