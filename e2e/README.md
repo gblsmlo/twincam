@@ -31,6 +31,12 @@ with `E2E_WEB_PORT` and `E2E_API_PORT`; for concurrent local runs set
 `E2E_ENV_FILE` points to another `.env`, `E2E_BASE_URL` skips the web servers
 and targets a running deployment.
 
+The runner starts no language-analysis worker, and none may run against the
+same database during the suite: `collections/language-analysis-journey.spec.ts`
+asserts that a new card waits in the pending state. A worker would also call
+the paid model for every card the suite creates. The ready state is covered by
+the `LanguageAnalysis` stories.
+
 ## Auth coverage and its declared gap
 
 `auth/password-sign-in.spec.ts` covers the password provider: a valid seeded

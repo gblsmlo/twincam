@@ -38,6 +38,14 @@ export const createAnalysisWorker = ({
 }: AnalysisWorkerDependencies) => {
   const handle = async (job: ClaimedJob) => {
     const context = { attempts: job.attempts, flashcardId: job.flashcardId, service: 'worker' }
+    // Only a job reclaimed after its worker died gets past MAX_ATTEMPTS: a
+    // thrown error gives up at the limit. Without this, a card that crashes
+    // the process would be claimed forever.
+    if (job.attempts > MAX_ATTEMPTS) {
+      await queue.giveUpJob(job)
+      logEvent({ context, level: 'error', message: 'analysis.job.abandoned' })
+      return
+    }
     try {
       const outcome = await processAnalysisJob(job, { analyzer, store })
       await queue.finishJob(job.id)

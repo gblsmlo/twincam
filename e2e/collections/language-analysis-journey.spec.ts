@@ -23,10 +23,7 @@ test.describe('@collections language analysis', () => {
     await expect(page.getByText('Gerando a análise das palavras…')).toBeHidden()
     await page.getByRole('button', { name: 'Revelar resposta' }).click()
 
-    // The suite starts no worker, so the analysis waits; a worker running
-    // against the same database may already have finished it.
-    await expect(
-      page.getByText('Gerando a análise das palavras…').or(page.getByText('Pronúncia')),
-    ).toBeVisible()
+    // No worker runs during the suite (see the E2E README), so the card waits.
+    await expect(page.getByText('Gerando a análise das palavras…')).toBeVisible()
   })
 })

@@ -452,6 +452,32 @@ describe('analysis tenant isolation', () => {
     expect(failureText(foreignJob)).toMatch(/row-level security/i)
   })
 
+  test('the composite key refuses an analysis or a job that claims another workspace card', async () => {
+    const owner = await createOrganization()
+    const stranger = await createOrganization()
+    // No language: the owner's card has no analysis row the insert could collide with.
+    const collection = await createCollection(owner, null)
+    const card = await createFlashcard(owner, collection.id, 'run', 'correr')
+
+    const claimedAnalysis = await rejectionOf(
+      withWorkspaceTransaction(stranger, (tx) =>
+        tx
+          .insert(flashcardAnalyses)
+          .values({ contentHash: 'x', flashcardId: card.id, organizationId: stranger }),
+      ),
+    )
+    expect(failureText(claimedAnalysis)).toMatch(/flashcard_analyses_organization_flashcard_fk/i)
+
+    const claimedJob = await rejectionOf(
+      withWorkspaceTransaction(stranger, (tx) =>
+        tx
+          .insert(analysisJobs)
+          .values({ flashcardId: card.id, id: crypto.randomUUID(), organizationId: stranger }),
+      ),
+    )
+    expect(failureText(claimedJob)).toMatch(/analysis_jobs_organization_flashcard_fk/i)
+  })
+
   test('the workspace role cannot read the queue nor write the shared lexicon', async () => {
     const organizationId = await createOrganization()
 

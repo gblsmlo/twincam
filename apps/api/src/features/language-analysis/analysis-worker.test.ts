@@ -98,4 +98,25 @@ describe('analysis worker', () => {
     await worker.runOnce()
     expect(calls).toEqual(['give up job-1'])
   })
+
+  test('gives up a job reclaimed past the limit without processing it', async () => {
+    const { calls, queue } = recordingQueue([job(MAX_ATTEMPTS + 1)])
+    const loaded: string[] = []
+    const worker = createAnalysisWorker({
+      analyzer: failingAnalyzer,
+      concurrency: 1,
+      queue,
+      store: {
+        ...store,
+        loadPendingCard: async (claimed) => {
+          loaded.push(claimed.flashcardId)
+          return null
+        },
+      },
+    })
+
+    await worker.runOnce()
+    expect(calls).toEqual(['give up job-1'])
+    expect(loaded).toEqual([])
+  })
 })

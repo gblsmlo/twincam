@@ -329,6 +329,8 @@ export const flashcards = pgTable(
       table.collectionId,
       table.id,
     ),
+    // The target of the analysis tables' composite keys, which carry no collection.
+    uniqueIndex('flashcards_organization_id_unique').on(table.organizationId, table.id),
     check(
       'flashcards_front_nonblank_check',
       sql`${table.front} = btrim(${table.front}) and char_length(${table.front}) > 0`,
@@ -517,9 +519,7 @@ export const lexiconEntries = pgTable(
 export const flashcardAnalyses = pgTable(
   'flashcard_analyses',
   {
-    flashcardId: text('flashcard_id')
-      .primaryKey()
-      .references(() => flashcards.id, { onDelete: 'cascade' }),
+    flashcardId: text('flashcard_id').primaryKey(),
     organizationId: text('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
@@ -530,7 +530,12 @@ export const flashcardAnalyses = pgTable(
     context: jsonb<SentenceContext>('context'),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  () => [
+  (table) => [
+    foreignKey({
+      columns: [table.organizationId, table.flashcardId],
+      foreignColumns: [flashcards.organizationId, flashcards.id],
+      name: 'flashcard_analyses_organization_flashcard_fk',
+    }).onDelete('cascade'),
     check(
       'flashcard_analyses_status_check',
       sql.raw(`status in (${cardAnalysisStatuses.map((status) => `'${status}'`).join(', ')})`),
@@ -565,9 +570,7 @@ export const analysisJobs = pgTable(
     organizationId: text('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
-    flashcardId: text('flashcard_id')
-      .notNull()
-      .references(() => flashcards.id, { onDelete: 'cascade' }),
+    flashcardId: text('flashcard_id').notNull(),
     status: text('status').notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
     runAfter: timestamp('run_after', { withTimezone: true }).notNull().defaultNow(),
@@ -576,6 +579,11 @@ export const analysisJobs = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    foreignKey({
+      columns: [table.organizationId, table.flashcardId],
+      foreignColumns: [flashcards.organizationId, flashcards.id],
+      name: 'analysis_jobs_organization_flashcard_fk',
+    }).onDelete('cascade'),
     check('analysis_jobs_status_check', sql.raw(`status in ('pending', 'processing')`)),
     index('analysis_jobs_pending_idx').on(table.runAfter, table.id).where(sql`status = 'pending'`),
     // One waiting job per card: editing a card twice before the worker runs
