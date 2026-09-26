@@ -1,11 +1,10 @@
+import { collectionColorOptions } from '@features/collections'
 import type { Collection, Flashcard } from '@twincam/core/collections'
 import { Button } from '@twincam/ui/components/button'
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@twincam/ui/components/menu'
 import { cn } from '@twincam/ui/lib/utils'
 import { Archive, BookOpen, EllipsisVertical, Pencil } from 'lucide-react'
 import { type ReactNode, type Ref, useId } from 'react'
-
-import { collectionColorOptions } from '../../collections/collection-colors'
 
 export type FlashcardItemSize = 'default' | 'compact'
 export type FlashcardItemFace = 'both' | 'front' | 'back'

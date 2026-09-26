@@ -1,4 +1,10 @@
-import { collectionsQueryOptions, flashcardsQueryOptions } from '@features/collections'
+import {
+  archiveFlashcard,
+  collectionListsQueryKey,
+  collectionsQueryKey,
+  collectionsQueryOptions,
+  flashcardsQueryOptions,
+} from '@features/collections'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { Flashcard } from '@twincam/core/collections'
@@ -6,8 +12,6 @@ import { Button } from '@twincam/ui/components/button'
 import { Card, CardContent } from '@twincam/ui/components/card'
 import { useState } from 'react'
 import { AppPageLayout } from '../../../layouts/app-page-layout'
-import { archiveFlashcard } from '../../collections/http/archive-flashcard'
-import { collectionListsQueryKey, collectionsQueryKey } from '../../collections/query-options'
 import { ArchiveFlashcardDialog } from '../components/dialogs/archive-flashcard-dialog'
 import { EditFlashcardDialog } from '../components/dialogs/edit-flashcard-dialog'
 import { FlashcardItem } from '../components/flashcard-item'

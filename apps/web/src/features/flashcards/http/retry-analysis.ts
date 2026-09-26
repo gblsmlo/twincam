@@ -1,4 +1,4 @@
-import { api, edenStatus } from '@libs/api-client'
+import { api, edenCreated, edenStatus } from '@libs/api-client'
 
 import { StudyRequestError } from './study-sessions'
 
@@ -9,10 +9,9 @@ export const retryAnalysisRequest = async ({
   collectionId: string
   flashcardId: string
 }): Promise<void> => {
-  const { error } = await api
-    .collections({ collectionId })
-    .flashcards({ flashcardId })
-    .analysis.retry.post()
+  const { error } = edenCreated<unknown>(
+    await api.collections({ collectionId }).flashcards({ flashcardId }).analysis.retry.post(),
+  )
   // A 409 means the analysis is ready already: refreshing the session shows it.
   if (error && edenStatus(error) !== 409) {
     throw new StudyRequestError(

@@ -1,3 +1,4 @@
+import { collectionsQueryKey, updateFlashcard } from '@features/collections'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Flashcard } from '@twincam/core/collections'
 import { Dialog, DialogClose } from '@twincam/patterns/dialog'
@@ -6,8 +7,6 @@ import { Input } from '@twincam/ui/components/input'
 import { Label } from '@twincam/ui/components/label'
 import { Textarea } from '@twincam/ui/components/textarea'
 import { type FormEvent, useState } from 'react'
-import { updateFlashcard } from '../../../collections/http/update-flashcard'
-import { collectionsQueryKey } from '../../../collections/query-options'
 
 export function EditFlashcardDialog({
   card,

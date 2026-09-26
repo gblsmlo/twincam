@@ -47,8 +47,8 @@ export const edenStatus = (error: { status: unknown }): number => Number(error.s
 /**
  * Normalizes the result of every route whose success status is not `200`.
  *
- * Eden extracts `data` from the `200` slot. On a route that declares only `201`
- * or `204`, Elysia leaves in that slot the handler's inferred union, error
+ * Eden extracts `data` from the `200` slot. On a route that declares only `201`,
+ * `202` or `204`, Elysia leaves in that slot the handler's inferred union, error
  * envelope included, so `if (error)` covers the failure path but does not
  * narrow `data`. On `204` the runtime delivers an empty string where the type
  * promises `undefined`. Routes that declare `200` do not go through here:

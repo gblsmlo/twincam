@@ -20,7 +20,7 @@ absorb one adapter at a time:
   numbers at runtime (`403`). `error.status === '403'` compiles and never
   matches.
 - It extracts `data` from the fixed `200` slot. On a route that declares only
-  `201` or `204`, that slot holds the handler's inferred union, error envelope
+  `201`, `202` or `204`, that slot holds the handler's inferred union, error envelope
   included, so `if (error)` does not narrow `data`. On `204` the runtime
   delivers `""` where the type promises `undefined`.
 
@@ -80,9 +80,11 @@ directly is a finding; the type does not protect here. `fetchCurrentUser` in
 ### `edenCreated` translates the routes whose success is not `200`
 
 `edenCreated<T>(result)` normalizes to `{ data } | { error }` for every route
-that declares `201` or `204`. It lives next to `edenStatus` in `api-client.ts`
+that declares `201`, `202` or `204`. It lives next to `edenStatus` in `api-client.ts`
 because both isolate the same kind of gap. The name comes from the dominant
-case (`201`); the JSDoc states the rule. `signUp` in
+case (`201`); the JSDoc states the rule. The analysis retry in
+`apps/api/src/features/language-analysis/analysis.routes.ts` declares `202`:
+the work is queued, not done. `signUp` in
 `apps/web/src/features/auth/http/sign-up.ts` is the reference. Its `as T` is
 the only cast on the path, the price of status not reaching the type.
 
@@ -119,7 +121,7 @@ response is a finding. The one exception is the `edenCreated` path, where
   return to direct consumption.
 - Eden returns `undefined` on `204` as the type promises. The runtime note
   above becomes obsolete.
-- A route needs a success status other than `200`, `201` or `204`. The
+- A route needs a success status other than `200`, `201`, `202` or `204`. The
   function's coverage is enumerated, not generic.
 - Web `typecheck` grows painful with the full `App` type.
 - A non-TypeScript consumer of the API appears. The executable contract stops
