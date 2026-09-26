@@ -141,6 +141,40 @@ describe('collections tenant isolation', () => {
     ).toMatchObject({ ok: false, error: { kind: 'not_found' } })
   })
 
+  test('a workspace neither edits nor archives another workspace collection or flashcard', async () => {
+    const owner = await createOrganization()
+    const stranger = await createOrganization()
+    const collection = await createCollection(owner)
+    const card = await createFlashcard(owner, collection.id, 'Quem dirige Hogwarts?')
+    if (!isOk(card)) throw new Error('Expected the flashcard to be created')
+    const strangerRepository = createDrizzleCollectionsRepository(stranger)
+    const flashcard = { collectionId: collection.id, flashcardId: card.value.id }
+
+    expect(
+      await strangerRepository.updateCollection({ collectionId: collection.id, name: 'Invadida' }),
+    ).toMatchObject({ ok: false, error: { kind: 'not_found' } })
+    expect(await strangerRepository.archiveCollection(collection.id)).toMatchObject({
+      ok: false,
+      error: { kind: 'not_found' },
+    })
+    expect(
+      await strangerRepository.updateFlashcard({ ...flashcard, front: 'Invadido' }),
+    ).toMatchObject({ ok: false, error: { kind: 'not_found' } })
+    expect(await strangerRepository.archiveFlashcard(flashcard)).toMatchObject({
+      ok: false,
+      error: { kind: 'not_found' },
+    })
+
+    const page = await createDrizzleCollectionsRepository(owner).listFlashcards({
+      collectionId: collection.id,
+      filter: {},
+    })
+    expect(isOk(page) && page.value.items.map((item) => item.front)).toEqual([
+      'Quem dirige Hogwarts?',
+    ])
+    expect((await listSummaries(owner)).map((item) => item.name)).toEqual(['Harry Potter'])
+  })
+
   test('WITH CHECK refuses another workspace id and the composite key refuses cross-workspace links', async () => {
     const owner = await createOrganization()
     const stranger = await createOrganization()
@@ -276,6 +310,42 @@ describe('collections tenant isolation', () => {
     )) as Array<{ role: string; workspace_id: string | null }>
     expect(session[0]?.workspace_id).toBeNull()
     expect(session[0]?.role).not.toBe(WORKSPACE_RUNTIME_ROLE)
+  })
+})
+
+describe('collection archive', () => {
+  test('archiving a collection archives its flashcards and hides both', async () => {
+    const organizationId = await createOrganization()
+    const collection = await createCollection(organizationId)
+    const kept = await createCollection(organizationId, 'Mantida')
+    await createFlashcard(organizationId, collection.id, 'Quem dirige Hogwarts?')
+    await createFlashcard(organizationId, kept.id, 'Qual feitiço desarma?')
+    const repository = createDrizzleCollectionsRepository(organizationId)
+
+    expect(await repository.archiveCollection(collection.id)).toEqual({
+      ok: true,
+      value: undefined,
+    })
+
+    expect((await listSummaries(organizationId)).map((item) => item.id)).toEqual([kept.id])
+    const archivedCards = await withWorkspaceTransaction(organizationId, (tx) =>
+      tx
+        .select({ archivedAt: flashcards.archivedAt, collectionId: flashcards.collectionId })
+        .from(flashcards)
+        .where(eq(flashcards.organizationId, organizationId)),
+    )
+    expect(
+      archivedCards.map((card) => [card.collectionId, card.archivedAt !== null]).sort(),
+    ).toEqual(
+      [
+        [collection.id, true],
+        [kept.id, false],
+      ].sort(),
+    )
+    expect(await repository.archiveCollection(collection.id)).toMatchObject({
+      ok: false,
+      error: { kind: 'not_found' },
+    })
   })
 })
 

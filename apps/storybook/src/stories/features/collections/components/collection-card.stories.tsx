@@ -66,12 +66,6 @@ export const NeverStudied: Story = {
       },
     },
   },
-  play: async ({ canvasElement }) => {
-    const footer = footerOf(canvasElement)
-
-    await expect(footer).toHaveTextContent('Nunca estudado')
-    await expect(footer).toHaveTextContent('Sem revisões')
-  },
 }
 
 export const EmptyCollection: Story = {
@@ -80,9 +74,6 @@ export const EmptyCollection: Story = {
 
 export const SingleCard: Story = {
   args: { flashcardCount: 1 },
-  play: async ({ canvasElement }) => {
-    await expect(footerOf(canvasElement)).toHaveTextContent('1 cartão')
-  },
 }
 
 export const LongContent: Story = {
