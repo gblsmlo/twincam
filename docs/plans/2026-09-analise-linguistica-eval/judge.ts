@@ -13,6 +13,7 @@
  */
 import path from 'node:path'
 
+import { readRuntimeEnv } from '../../../packages/infra/env/src/runtime'
 import { type WordItem, wordItems } from './items'
 import { type ItemRun, resultFile, resultsDir } from './run'
 
@@ -377,7 +378,7 @@ const percent = (passed: number, total: number) =>
   `${total ? ((passed / total) * 100).toFixed(1) : '0.0'}% (${passed}/${total})`
 
 if (import.meta.main) {
-  const apiKey = process.env.OPENROUTER_API_KEY
+  const apiKey = readRuntimeEnv().OPENROUTER_API_KEY
   if (!apiKey) throw new Error('OPENROUTER_API_KEY is not set; run with --env-file .env')
   const label = process.argv[2] ?? 'deepseek/deepseek-v4-flash'
   const dictionary = await loadCmudict()

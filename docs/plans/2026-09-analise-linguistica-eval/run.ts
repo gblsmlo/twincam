@@ -22,6 +22,7 @@ import {
   type LexiconEntry,
   processAnalysisJob,
 } from '../../../packages/core/src/language-analysis'
+import { readRuntimeEnv } from '../../../packages/infra/env/src/runtime'
 import { type EvalItem, evalItems } from './items'
 
 /** The beta runs on DeepSeek only; tuning varies its temperature and prompt, never the model. */
@@ -158,7 +159,7 @@ const runModel = async (model: string, apiKey: string, variant: Variant, label: 
 }
 
 if (import.meta.main) {
-  const apiKey = process.env.OPENROUTER_API_KEY
+  const apiKey = readRuntimeEnv().OPENROUTER_API_KEY
   if (!apiKey) throw new Error('OPENROUTER_API_KEY is not set; run with --env-file .env')
   await mkdir(resultsDir, { recursive: true })
   const args = process.argv.slice(2)
