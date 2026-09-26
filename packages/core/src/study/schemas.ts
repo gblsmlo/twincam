@@ -2,10 +2,11 @@ import { z } from 'zod'
 
 import { flashcardNotesRule, flashcardTextRule } from '../collections'
 import { cardAnalysisSchema } from '../language-analysis'
+import { studyAchievementKeys } from './field-rules'
 
 export const studySessionStatusSchema = z.enum(['active', 'completed', 'abandoned'])
 export const studyAnswerRatingSchema = z.enum(['correct', 'review'])
-export const studyAchievementKeySchema = z.enum(['first_session', 'streak_5', 'accuracy_90'])
+export const studyAchievementKeySchema = z.enum(studyAchievementKeys)
 
 export const studyCardSchema = z.object({
   /** The linguistic analysis; `null` when the collection has no language. */

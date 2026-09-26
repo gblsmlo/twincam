@@ -9,7 +9,7 @@ import type {
   StudyRepository,
   StudySession,
 } from '@twincam/core/study'
-import { studyErrorCodes } from '@twincam/core/study'
+import { studyAchievementKeys, studyErrorCodes } from '@twincam/core/study'
 import type { WorkspaceTx } from '@twincam/infra-database/client'
 import {
   collections,
@@ -38,8 +38,6 @@ const sessionSelect = {
   status: studySessions.status,
   xpEarned: studySessions.xpEarned,
 }
-
-const achievementKeys: StudyAchievementKey[] = ['first_session', 'streak_5', 'accuracy_90']
 
 const utcDate = (date: Date) => date.toISOString().slice(0, 10)
 
@@ -78,35 +76,29 @@ export const createStudyOperations = (tx: WorkspaceTx, organizationId: string): 
     if (!row) return null
 
     const cardIds = row.cardIds
-    const [cards, answers, analyses] = cardIds.length
-      ? await Promise.all([
-          tx
-            .select({
-              back: flashcards.back,
-              notes: flashcards.notes,
-              id: flashcards.id,
-              front: flashcards.front,
-            })
-            .from(flashcards)
-            .where(
-              and(
-                eq(flashcards.organizationId, organizationId),
-                eq(flashcards.collectionId, row.collectionId),
-                inArray(flashcards.id, cardIds),
-              ),
-            ),
-          tx
-            .select({ flashcardId: studyAnswers.flashcardId, rating: studyAnswers.rating })
-            .from(studyAnswers)
-            .where(
-              and(
-                eq(studyAnswers.organizationId, organizationId),
-                eq(studyAnswers.sessionId, row.id),
-              ),
-            ),
-          createAnalysisOperations(tx, organizationId).loadCardAnalyses(cardIds),
-        ])
-      : [[], [], new Map()]
+    if (!cardIds.length) return null
+    const cards = await tx
+      .select({
+        back: flashcards.back,
+        notes: flashcards.notes,
+        id: flashcards.id,
+        front: flashcards.front,
+      })
+      .from(flashcards)
+      .where(
+        and(
+          eq(flashcards.organizationId, organizationId),
+          eq(flashcards.collectionId, row.collectionId),
+          inArray(flashcards.id, cardIds),
+        ),
+      )
+    const answers = await tx
+      .select({ flashcardId: studyAnswers.flashcardId, rating: studyAnswers.rating })
+      .from(studyAnswers)
+      .where(
+        and(eq(studyAnswers.organizationId, organizationId), eq(studyAnswers.sessionId, row.id)),
+      )
+    const analyses = await createAnalysisOperations(tx, organizationId).loadCardAnalyses(cardIds)
     const cardsById = new Map(cards.map((card) => [card.id, card]))
     const answersByCardId = new Map(answers.map((answer) => [answer.flashcardId, answer.rating]))
     const orderedCards = cardIds.flatMap((id) => {
@@ -152,87 +144,83 @@ export const createStudyOperations = (tx: WorkspaceTx, organizationId: string): 
   }
 
   const getProgress = async (userId: string): Promise<StudyProgress> => {
-    const [summary, answerTotals] = await Promise.all([
-      tx
-        .select({
-          completedSessions: sql<number>`count(*)::int`,
-          totalXp: sql<number>`coalesce(sum(${studySessions.xpEarned}), 0)::int`,
-        })
-        .from(studySessions)
-        .where(
-          and(
-            eq(studySessions.organizationId, organizationId),
-            eq(studySessions.userId, userId),
-            eq(studySessions.status, 'completed'),
-          ),
+    const summary = await tx
+      .select({
+        completedSessions: sql<number>`count(*)::int`,
+        totalXp: sql<number>`coalesce(sum(${studySessions.xpEarned}), 0)::int`,
+      })
+      .from(studySessions)
+      .where(
+        and(
+          eq(studySessions.organizationId, organizationId),
+          eq(studySessions.userId, userId),
+          eq(studySessions.status, 'completed'),
         ),
-      tx
-        .select({
-          cardsStudied: sql<number>`count(*)::int`,
-          correctAnswers: sql<number>`count(*) filter (where ${studyAnswers.rating} = 'correct')::int`,
-        })
-        .from(studyAnswers)
-        .innerJoin(
-          studySessions,
-          and(
-            eq(studyAnswers.organizationId, studySessions.organizationId),
-            eq(studyAnswers.sessionId, studySessions.id),
-          ),
-        )
-        .where(
-          and(eq(studySessions.organizationId, organizationId), eq(studySessions.userId, userId)),
+      )
+    const answerTotals = await tx
+      .select({
+        cardsStudied: sql<number>`count(*)::int`,
+        correctAnswers: sql<number>`count(*) filter (where ${studyAnswers.rating} = 'correct')::int`,
+      })
+      .from(studyAnswers)
+      .innerJoin(
+        studySessions,
+        and(
+          eq(studyAnswers.organizationId, studySessions.organizationId),
+          eq(studyAnswers.sessionId, studySessions.id),
         ),
-    ])
+      )
+      .where(
+        and(eq(studySessions.organizationId, organizationId), eq(studySessions.userId, userId)),
+      )
     const today = utcDate(new Date())
     const weekStart = shiftUtcDate(today, -6)
     const dailyDate = sql<string>`to_char(${studyAnswers.answeredAt} at time zone 'UTC', 'YYYY-MM-DD')`
-    const [dailyRows, completedDayRows, unlockedRows] = await Promise.all([
-      tx
-        .select({
-          answers: sql<number>`count(*)::int`,
-          correct: sql<number>`count(*) filter (where ${studyAnswers.rating} = 'correct')::int`,
-          date: dailyDate,
-        })
-        .from(studyAnswers)
-        .innerJoin(
-          studySessions,
-          and(
-            eq(studyAnswers.organizationId, studySessions.organizationId),
-            eq(studyAnswers.sessionId, studySessions.id),
-          ),
-        )
-        .where(
-          and(
-            eq(studySessions.organizationId, organizationId),
-            eq(studySessions.userId, userId),
-            gte(studyAnswers.answeredAt, new Date(`${weekStart}T00:00:00.000Z`)),
-          ),
-        )
-        .groupBy(dailyDate),
-      tx
-        .selectDistinct({
-          date: sql<string>`to_char(${studySessions.completedAt} at time zone 'UTC', 'YYYY-MM-DD')`,
-        })
-        .from(studySessions)
-        .where(
-          and(
-            eq(studySessions.organizationId, organizationId),
-            eq(studySessions.userId, userId),
-            eq(studySessions.status, 'completed'),
-            isNotNull(studySessions.completedAt),
-          ),
-        )
-        .orderBy(desc(sql`to_char(${studySessions.completedAt} at time zone 'UTC', 'YYYY-MM-DD')`)),
-      tx
-        .select({ key: studyAchievements.key, unlockedAt: studyAchievements.unlockedAt })
-        .from(studyAchievements)
-        .where(
-          and(
-            eq(studyAchievements.organizationId, organizationId),
-            eq(studyAchievements.userId, userId),
-          ),
+    const dailyRows = await tx
+      .select({
+        answers: sql<number>`count(*)::int`,
+        correct: sql<number>`count(*) filter (where ${studyAnswers.rating} = 'correct')::int`,
+        date: dailyDate,
+      })
+      .from(studyAnswers)
+      .innerJoin(
+        studySessions,
+        and(
+          eq(studyAnswers.organizationId, studySessions.organizationId),
+          eq(studyAnswers.sessionId, studySessions.id),
         ),
-    ])
+      )
+      .where(
+        and(
+          eq(studySessions.organizationId, organizationId),
+          eq(studySessions.userId, userId),
+          gte(studyAnswers.answeredAt, new Date(`${weekStart}T00:00:00.000Z`)),
+        ),
+      )
+      .groupBy(dailyDate)
+    const completedDayRows = await tx
+      .selectDistinct({
+        date: sql<string>`to_char(${studySessions.completedAt} at time zone 'UTC', 'YYYY-MM-DD')`,
+      })
+      .from(studySessions)
+      .where(
+        and(
+          eq(studySessions.organizationId, organizationId),
+          eq(studySessions.userId, userId),
+          eq(studySessions.status, 'completed'),
+          isNotNull(studySessions.completedAt),
+        ),
+      )
+      .orderBy(desc(sql`to_char(${studySessions.completedAt} at time zone 'UTC', 'YYYY-MM-DD')`))
+    const unlockedRows = await tx
+      .select({ key: studyAchievements.key, unlockedAt: studyAchievements.unlockedAt })
+      .from(studyAchievements)
+      .where(
+        and(
+          eq(studyAchievements.organizationId, organizationId),
+          eq(studyAchievements.userId, userId),
+        ),
+      )
     const [totals] = summary
     const [answers] = answerTotals
     const dailyByDate = new Map(dailyRows.map((row) => [row.date, row]))
@@ -244,7 +232,7 @@ export const createStudyOperations = (tx: WorkspaceTx, organizationId: string): 
     const xpIntoLevel = totalXp % 250
 
     return {
-      achievements: achievementKeys.map((key) => ({
+      achievements: studyAchievementKeys.map((key) => ({
         key,
         unlockedAt: achievedByKey.get(key) ?? null,
       })),

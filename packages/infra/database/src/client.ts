@@ -20,5 +20,8 @@ export const db = drizzle({
 /**
  * The full Drizzle transaction handle exposed at the workspace boundary.
  * Type-only alias so consumers can annotate without importing the runtime `db`.
+ * Await its queries one at a time, never under `Promise.all`: Bun SQL can stall
+ * a transaction that sends concurrent queries on its reserved connection
+ * (BUG-001).
  */
 export type WorkspaceTx = Parameters<Parameters<typeof db.transaction>[0]>[0]

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-const cardSides = ['front', 'back'] as const
+import { cardSides } from './field-rules'
+
 const partsOfSpeech = ['noun', 'verb', 'adjective', 'adverb', 'other'] as const
 
 // No length limits here: the analyzer receives these schemas as JSON Schema,

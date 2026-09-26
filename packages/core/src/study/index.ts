@@ -1,4 +1,5 @@
 export type { AnswerStudyCardInput, StartStudySessionInput, StudyRepository } from './contracts'
+export { studyAchievementKeys } from './field-rules'
 export type {
   AnswerStudyCardRequest,
   StartStudySessionRequest,

@@ -6,8 +6,14 @@ import {
   flashcardNotesRule,
   flashcardTextRule,
 } from '@twincam/core/collections'
-import type { LexiconEntry, SentenceContext } from '@twincam/core/language-analysis'
+import {
+  type LexiconEntry,
+  type SentenceContext,
+  cardAnalysisStatuses,
+  cardSides,
+} from '@twincam/core/language-analysis'
 import { projectNameRule, projectStatuses } from '@twincam/core/projects/field-rules'
+import { studyAchievementKeys } from '@twincam/core/study'
 import { relations, sql } from 'drizzle-orm'
 import {
   bigint,
@@ -457,7 +463,7 @@ export const studyAchievements = pgTable(
   (table) => [
     check(
       'study_achievements_key_check',
-      sql.raw(`key in ('first_session', 'streak_5', 'accuracy_90')`),
+      sql.raw(`key in (${studyAchievementKeys.map((key) => `'${key}'`).join(', ')})`),
     ),
     uniqueIndex('study_achievements_organization_user_key_unique').on(
       table.organizationId,
@@ -525,10 +531,15 @@ export const flashcardAnalyses = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   () => [
-    check('flashcard_analyses_status_check', sql.raw(`status in ('pending', 'ready', 'failed')`)),
+    check(
+      'flashcard_analyses_status_check',
+      sql.raw(`status in (${cardAnalysisStatuses.map((status) => `'${status}'`).join(', ')})`),
+    ),
     check(
       'flashcard_analyses_english_side_check',
-      sql.raw(`english_side is null or english_side in ('front', 'back')`),
+      sql.raw(
+        `english_side is null or english_side in (${cardSides.map((side) => `'${side}'`).join(', ')})`,
+      ),
     ),
     pgPolicy('flashcard_analyses_workspace_isolation', {
       as: 'permissive',

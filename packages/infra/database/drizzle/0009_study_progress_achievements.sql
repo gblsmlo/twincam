@@ -10,7 +10,9 @@ CREATE TABLE "study_achievements" (
 ALTER TABLE "study_achievements" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "study_sessions" ADD COLUMN "xp_earned" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
 ALTER TABLE "study_sessions" NO FORCE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "study_answers" NO FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 UPDATE "study_sessions" AS session SET "xp_earned" = answer_totals.xp FROM (SELECT "organization_id", "session_id", count(*) FILTER (WHERE rating = 'correct')::integer * 10 AS xp FROM "study_answers" GROUP BY "organization_id", "session_id") AS answer_totals WHERE session."organization_id" = answer_totals."organization_id" AND session."id" = answer_totals."session_id" AND session."status" = 'completed';--> statement-breakpoint
+ALTER TABLE "study_answers" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "study_sessions" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "study_achievements" ADD CONSTRAINT "study_achievements_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "study_achievements" ADD CONSTRAINT "study_achievements_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

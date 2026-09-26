@@ -8,6 +8,7 @@ export type {
   CompletedAnalysis,
   LanguageAnalyzer,
 } from './contracts'
+export { cardAnalysisStatuses, cardSides } from './field-rules'
 export type {
   AnalyzerOutput,
   CardAnalysis,
