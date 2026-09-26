@@ -18,16 +18,20 @@ three storage designs at 200 000 cards.
   context, the grammar tip — is stored per card in `flashcard_analyses`, with a
   `content_hash` of the faces it was made from. The model is called only for
   forms the lexicon lacks and for a phrase's context.
-- **`lexicon_entries` is the one application table outside workspace
-  isolation** (an exception to Decision 017). It holds only dictionary data
+- **Two application tables step outside Decision 017's isolation.**
+  `lexicon_entries` has no organization at all: it holds only dictionary data
   derived from a word form, never a user's text beyond that form. The workspace
-  role may read it; only the worker, as the owner, writes it.
+  role may read it; only the worker, as the owner, writes it. `analysis_jobs`
+  carries an organization and a policy, but its RLS is enabled and not forced,
+  so the worker, as the owner, claims jobs across organizations; the workspace
+  role still only inserts jobs for its own.
 - **`flashcard_analyses` is tenant-owned** like every business table: policy,
   `FORCE ROW LEVEL SECURITY`, and the isolation suite.
 - **Transactional outbox.** A card write and its row in `analysis_jobs` commit
   together. The workspace role may only insert jobs for its own organization.
   The worker claims them as the owner with `FOR UPDATE SKIP LOCKED`, retries
-  with backoff, and after the last attempt marks the analysis `failed`.
+  with backoff, and after the last attempt marks the analysis `failed` — unless
+  an edit already queued a newer job, whose content is not the one that failed.
 - **The worker is a second entrypoint of the API** (`apps/api/src/worker.ts`),
   the same image with another command. It polls every second; `LISTEN/NOTIFY`
   waits for a latency complaint.
@@ -49,7 +53,7 @@ three storage designs at 200 000 cards.
 
 ## Revisit when
 
-- Another table needs to live outside workspace isolation — the exception
+- A third table needs to live outside workspace isolation — the exception
   would then need a general rule.
 - The queue needs priorities or fan-out that a single table cannot express.
 - The model's quality misses the evaluation gates in the plan (§2).

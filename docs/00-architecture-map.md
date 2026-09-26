@@ -53,6 +53,7 @@ capability live together; what belongs to no capability lives in `libs/`.
 apps/api/src/
 ├── app.ts                       composition, exercisable through app.handle()
 ├── server.ts                    listen; exports `type App`
+├── worker.ts                    second entrypoint: the language-analysis worker
 ├── openapi.ts                   reference served in development only
 ├── features/<capability>/
 │   ├── <x>.routes.ts + <x>.routes.test.ts

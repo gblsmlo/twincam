@@ -60,7 +60,9 @@ and the membership answer **which tenant** the request may access.
   restricted `twincam_workspace` role inside the transaction, so the policy
   applies to the statement (Decision 017). Auth tables (`users`, `sessions`,
   `accounts`, `verifications`, `two_factors`, `organizations`, `members`,
-  `invitations`) are global and bypass it.
+  `invitations`) are global and bypass it. So are the language-analysis
+  lexicon and job queue (`lexicon_entries`, `analysis_jobs`), which the
+  analysis worker reaches as the owner (Decision 028).
 
 ## Identifiers at the persistence boundary
 

@@ -44,6 +44,9 @@ environment.
 | `BETTER_AUTH_SECRET` | server | at least 32 characters |
 | `BETTER_AUTH_URL` | server | public origin the auth server signs against |
 | `BETTER_AUTH_TRUSTED_ORIGINS` | server | comma-separated exact origins, normalized to `URL.origin` |
+| `OPENROUTER_API_KEY` | worker | secret for the language-analysis model; the worker refuses to start without it |
+| `OPENROUTER_MODEL` | worker | OpenRouter model id, `deepseek/deepseek-v4-flash` by default (Decision 028) |
+| `ANALYSIS_WORKER_CONCURRENCY` | worker | analysis jobs one worker process runs at once, 1 to 10 |
 | `VITE_APP_ENV` | client | `development`, `staging` or `production` |
 | `VITE_APP_NAME` | client | browser-visible product name |
 | `WEB_HOST`, `WEB_PORT` | Vite | dev server bind; the E2E runner sets them |
